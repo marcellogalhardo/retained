@@ -8,13 +8,14 @@ import dev.marcellogalhardo.retained.core.RetainedEntry
 import dev.marcellogalhardo.retained.core.retain
 
 /**
- * Returns a [Retained] delegate to access a retained object scoped to a navigation graph present on the
- * back stack:
+ * Returns a [Retained] delegate scoped to the [NavBackStackEntry] supplied by [findNavGraph].
  *
- * This property can be accessed only after the navigation graph is on the [NavController] back
- * stack, and access prior to that will result in an [IllegalStateException].
+ * Access this property only after the navigation graph is on the [NavController] back stack.
+ * Earlier access throws [IllegalStateException].
  *
- * @param navGraphId ID of a navigation graph that exists on the [NavController] back stack.
+ * @param findNavGraph Supplies the [NavBackStackEntry] that scopes the retained instance.
+ * @param key Unique key identifying the retained instance within the navigation graph scope.
+ * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
 @OptIn(InternalRetainedApi::class)
@@ -30,14 +31,14 @@ public inline fun <reified T : Any> retainInNavGraph(
     )
 
 /**
- * Returns a [Retained] delegate to access a retained object scoped to a navigation graph present on the
- * back stack:
+ * Returns a [Retained] delegate scoped to this [NavBackStackEntry].
  *
- * This property can be accessed only after the navigation graph is on the [NavController] back
- * stack, and access prior to that will result in an [IllegalStateException].
+ * Access this property only while this entry is on the [NavController] back stack.
+ * Earlier access throws [IllegalStateException].
  *
- * @param navGraphId ID of a navigation graph that exists on the [NavController] back stack.
- * @see retain
+ * @param key Unique key identifying the retained instance within this entry scope.
+ * @param instantiate Factory that creates the retained instance on first access.
+ * @see retainInNavGraph
  */
 @OptIn(InternalRetainedApi::class)
 public inline fun <reified T : Any> NavBackStackEntry.retain(

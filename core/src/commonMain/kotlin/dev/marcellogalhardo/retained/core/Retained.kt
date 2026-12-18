@@ -1,49 +1,41 @@
 package dev.marcellogalhardo.retained.core
 
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import dev.marcellogalhardo.retained.core.internal.LazyRetained
 import kotlin.properties.ReadOnlyProperty
 
 /**
- * Represents a value retained across configuration changes with lazy initialization.
+ * Holds a value retained across configuration changes with lazy initialization.
  *
- * To create an instance of [Retained] use the [retain] function.
+ * Create instances with [retain].
  */
 public interface Retained<out T : Any> : ReadOnlyProperty<Any?, T> {
     /**
-     * Gets the retained with lazy initialization value of the current Retained instance.
-     * Once the value was initialized it must not change during the rest of lifetime of this [Retained] instance.
+     * Returns the lazily initialized retained value.
+     * Once initialized, the value does not change for the lifetime of this [Retained] instance.
      */
     public val value: T
 }
 
 /**
- * Creates an retained instance scoped by a [LifecycleOwner] - [instantiate] is used to
- * create the instance on the first time.
- *
- * A retained object is always created in association with a [LifecycleOwner] (`Fragment`,
- * `Activity`, or a `NavBackStackEntry`) and will be retained as long as the scope is alive.
- * E.g., if it is an `Activity`, until it is finished.
- *
- * In other words, this means that a retained object will not be destroyed if its owner is
- * destroyed for a configuration change (e.g., rotation). The new instance of the owner will just
- * re-connected to the existing retained object.
+ * Returns a [Retained] delegate scoped to a [ViewModelStoreOwner].
+ * Calls [instantiate] once on first access and reuses that instance across configuration changes
+ * until the owner is cleared (for example, when an `Activity` finishes).
  *
  * ```
  * class MyComponentActivity : ComponentActivity() {
- *     val retainedString by retain { ViewModel() }
+ *     val presenter by retain { Presenter() }
  * }
- * class ViewModel(val name: String = "")
+ * class Presenter(val name: String = "")
  * ```
  *
- * This property can be accessed only after the [LifecycleOwner] is ready to use Jetpack
- * [ViewModel], and access prior to that will result in [IllegalStateException].
+ * Access this property only after the [ViewModelStoreOwner] is ready to provide a [ViewModel].
+ * Earlier access throws [IllegalStateException].
  *
- * @param key A String that will be used to identify the retained instance in this scope.
- * @param findViewModelStoreOwner The [ViewModelStoreOwner] used to scope the retained instance.
- * @param instantiate The factory function that will be used to create the retained object.
+ * @param key Unique key identifying the retained instance within the owner scope.
+ * @param findOwner Supplies the [ViewModelStoreOwner] that scopes the retained instance.
+ * @param instantiate Factory that creates the retained instance on first access.
  */
 @InternalRetainedApi
 public inline fun <reified T : Any> retain(

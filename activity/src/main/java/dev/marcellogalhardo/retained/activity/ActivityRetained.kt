@@ -8,19 +8,21 @@ import dev.marcellogalhardo.retained.core.RetainedEntry
 import dev.marcellogalhardo.retained.core.retain
 
 /**
- * Returns a [Lazy] delegate to access a retained object by **default** scoped to this
- * [ComponentActivity]:
+ * Returns a [Retained] delegate scoped to the [ComponentActivity] supplied by [findActivity].
  *
  * ```
  * class MyActivity : ComponentActivity() {
- *     val vm by retainInActivity(findActivity = { this }) { ViewModel() }
+ *     val presenter by retainInActivity(findActivity = { this }) { Presenter() }
  * }
- * class ViewModel(val name: String = "")
+ * class Presenter(val name: String = "")
  * ```
  *
- * This property can be accessed only after the [ComponentActivity] is attached to the [Application],
- * and access prior to that will result in [IllegalStateException].
+ * Access this property only after the [ComponentActivity] is attached to the [Application].
+ * Earlier access throws [IllegalStateException].
  *
+ * @param findActivity Supplies the [ComponentActivity] that scopes the retained instance.
+ * @param key Unique key identifying the retained instance within the activity scope.
+ * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
 @OptIn(InternalRetainedApi::class)
@@ -36,19 +38,20 @@ public inline fun <reified T : Any> retainInActivity(
     )
 
 /**
- * Returns a [Lazy] delegate to access a retained object by **default** scoped to this
- * [ComponentActivity]:
+ * Returns a [Retained] delegate scoped to this [ComponentActivity].
  *
  * ```
  * class MyActivity : ComponentActivity() {
- *     val vm by retain { ViewModel() }
+ *     val presenter by retain { Presenter() }
  * }
- * class ViewModel(val name: String = "")
+ * class Presenter(val name: String = "")
  * ```
  *
- * This property can be accessed only after the [ComponentActivity] is attached to the [Application],
- * and access prior to that will result in [IllegalStateException].
+ * Access this property only after this [ComponentActivity] is attached to the [Application].
+ * Earlier access throws [IllegalStateException].
  *
+ * @param key Unique key identifying the retained instance within the activity scope.
+ * @param instantiate Factory that creates the retained instance on first access.
  * @see retainInActivity
  */
 public inline fun <reified T : Any> ComponentActivity.retain(

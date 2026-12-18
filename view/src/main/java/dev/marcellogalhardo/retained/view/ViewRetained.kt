@@ -6,7 +6,6 @@ import android.content.ContextWrapper
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.findViewTreeViewModelStoreOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
@@ -18,18 +17,22 @@ import dev.marcellogalhardo.retained.core.RetainedEntry
 import dev.marcellogalhardo.retained.core.retain
 
 /**
- * Returns a [Lazy] delegate to access a retained object by **default** scoped to this [View]:
+ * Returns a [Retained] delegate scoped to the [ViewModelStoreOwner] of the [View] supplied by
+ * [findView].
  *
  * ```
  * class MyView(context: Context) : View(context) {
- *     val vm by retainInView(findInView = { this }) { ViewModel() }
+ *     val presenter by retainInView(findView = { this }) { Presenter() }
  * }
- * class ViewModel(val name: String = "")
+ * class Presenter(val name: String = "")
  * ```
  *
- * This property can be accessed only after this [View] is attached i.e., after
- * [View.isAttachedToWindow], and access prior to that will result in [IllegalStateException].
+ * Access this property only after the [View] is attached ([View.isAttachedToWindow]).
+ * Earlier access throws [IllegalStateException].
  *
+ * @param findView Supplies the [View] used to look up the [ViewModelStoreOwner].
+ * @param key Unique key identifying the retained instance within the owner scope.
+ * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
 @OptIn(InternalRetainedApi::class)
@@ -45,20 +48,22 @@ public inline fun <reified T : Any> retainInView(
     )
 
 /**
- * Returns a [Lazy] delegate to access a retained object by **default** scoped to this
- * [View] (e.g., [NavBackStackEntry], [Fragment] or [Activity]).
+ * Returns a [Retained] delegate scoped to the nearest [ViewModelStoreOwner] for this [View]
+ * (such as [NavBackStackEntry], [Fragment], or [Activity]).
  *
  * ```
  * class MyView(context: Context) : View(context) {
- *     val vm by retain { ViewModel() }
+ *     val presenter by retain { Presenter() }
  * }
- * class ViewModel(val name: String = "")
+ * class Presenter(val name: String = "")
  * ```
  *
- * This property can be accessed only after this [View] is attached, i.e. after
- * [View.onAttachedToWindow], and access prior to that will result in [IllegalStateException].
+ * Access this property only after this [View] is attached ([View.isAttachedToWindow]).
+ * Earlier access throws [IllegalStateException].
  *
- * @see retain
+ * @param key Unique key identifying the retained instance within the owner scope.
+ * @param instantiate Factory that creates the retained instance on first access.
+ * @see retainInView
  */
 @OptIn(InternalRetainedApi::class)
 @ExperimentalRetainedApi
@@ -73,18 +78,20 @@ public inline fun <reified T : Any> View.retain(
     )
 
 /**
- * Returns a [Lazy] delegate to access a retained object by **default** scoped to the
- * [FragmentActivity]:
+ * Returns a [Retained] delegate scoped to the host [ComponentActivity] of this [View].
  *
  * ```
  * class MyView(context: Context) : View(context) {
- *     val vm by retainInActivity { ViewModel() }
+ *     val presenter by retainInActivity { Presenter() }
  * }
- * class ViewModel(val name: String = "")
+ * class Presenter(val name: String = "")
  * ```
  *
- * This property can be accessed as soon as this [View] is instantiated.
+ * Accessible as soon as this [View] is instantiated with an [Activity] context.
+ * Throws [IllegalStateException] if the [Context] is not backed by a [ComponentActivity].
  *
+ * @param key Unique key identifying the retained instance within the activity scope.
+ * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
 @OptIn(InternalRetainedApi::class)
@@ -105,10 +112,12 @@ internal fun View.findViewModelStoreOwnerOrThrow(): ViewModelStoreOwner {
         checkNotNull(findViewTreeViewModelStoreOwner()) {
             "Your view is not yet attached, and thus its ViewModelStoreOwner is null."
         }
+    // Cache resolved owner on this View to avoid walking the view tree again.
     setViewTreeViewModelStoreOwner(owner)
     return owner
 }
 
+// Unwrap ContextWrapper layers (such as ContextThemeWrapper) to reach the host Activity.
 @PublishedApi
 internal tailrec fun Context.findActivity(): ComponentActivity =
     when (this) {

@@ -10,19 +10,20 @@ import dev.marcellogalhardo.retained.core.retain
 import dev.marcellogalhardo.retained.navigation.retainInNavGraph
 
 /**
- * Returns a [Lazy] delegate to access a retained object scoped to a navigation graph present on the
- * back stack:
+ * Returns a [Retained] delegate scoped to the navigation graph identified by [navGraphId].
  *
  * ```
  * class MyFragment : Fragment() {
- *     val vm by retainInNavGraph(R.navigation.main) { ViewModel() }
+ *     val presenter by retainInNavGraph(R.navigation.main) { Presenter() }
  * }
  * ```
  *
- * This property can be accessed only after the navigation graph is on the [NavController] back
- * stack, and access prior to that will result in an [IllegalStateException].
+ * Access this property only after the navigation graph is on the [NavController] back stack.
+ * Earlier access throws [IllegalStateException].
  *
- * @param navGraphId ID of a navigation graph that exists on the [NavController] back stack.
+ * @param navGraphId ID of a navigation graph on the [NavController] back stack.
+ * @param key Unique key identifying the retained instance within the navigation graph scope.
+ * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
 public inline fun <reified T : Any> Fragment.retainInNavGraph(

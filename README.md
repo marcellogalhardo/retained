@@ -1,75 +1,81 @@
-# Retained Instance
+# Retained
 
-Retained is a lightweight Kotlin Multiplatform library built on top of AndroidX `ViewModel`. It provides a unified API to retain object instances across Kotlin Multiplatform targets.
+A lightweight Kotlin Multiplatform library built on top of AndroidX `ViewModel` to retain arbitrary object instances across configuration changes.
 
-- Remove the need for `ViewModel` inheritance.
-- Remove the need for `ViewModelProvider.Factory`.
-- Provide direct access to `ViewModel` properties: `CoroutineScope` (`viewModelScope`), `SavedStateHandle`, and parameters.
-- Automatic resource management via `AutoCloseable`.
+## Modules
 
-## Download
+- `retained-core`: `Retained`, `RetainedEntry`, and `retain`.
+- `retained-activity`: `ComponentActivity.retain` and `retainInActivity`.
+- `retained-fragment`: `Fragment.retain`, `retainInFragment`, and `Fragment.retainInActivity` (includes `retained-activity`).
+- `retained-navigation`: `NavBackStackEntry.retain` and `retainInNavGraph`.
+- `retained-navigation-fragment`: `Fragment.retainInNavGraph` (includes `retained-navigation`).
+- `retained-compose`: `retain` and Android `retainInActivity` for Jetpack Compose.
+- `retained-view`: Experimental `View.retain`, `retainInView`, and `View.retainInActivity`.
+- `retained-navigation-view`: Experimental `View.retainInNavGraph`.
 
-```gradle
+## Installation
+
+```kotlin
 dependencies {
     // Core Kotlin Multiplatform support
-    implementation 'dev.marcellogalhardo:retained-core:{Tag}'
+    implementation("dev.marcellogalhardo:retained-core:{Tag}")
 
-    // `Activity` support
-    implementation 'dev.marcellogalhardo:retained-activity:{Tag}'
+    // Activity support
+    implementation("dev.marcellogalhardo:retained-activity:{Tag}")
 
-    // `Fragment` support (includes `Activity` support)
-    implementation 'dev.marcellogalhardo:retained-fragment:{Tag}'
+    // Fragment support (includes Activity support)
+    implementation("dev.marcellogalhardo:retained-fragment:{Tag}")
 
     // Navigation support
-    implementation 'dev.marcellogalhardo:retained-navigation:{Tag}'    
+    implementation("dev.marcellogalhardo:retained-navigation:{Tag}")
 
-    // Navigation with Fragment support (includes `Navigation` support)
-    implementation 'dev.marcellogalhardo:retained-navigation-fragment:{Tag}'
-    
-    // Compose support (Android, iOS, Desktop)
-    implementation 'dev.marcellogalhardo:retained-compose:{Tag}'
-    
+    // Navigation with Fragment support (includes Navigation support)
+    implementation("dev.marcellogalhardo:retained-navigation-fragment:{Tag}")
+
+    // Compose support
+    implementation("dev.marcellogalhardo:retained-compose:{Tag}")
+
     // View support (experimental)
-    implementation 'dev.marcellogalhardo:retained-view:{Tag}'
-    implementation 'dev.marcellogalhardo:retained-navigation-view:{Tag}'
+    implementation("dev.marcellogalhardo:retained-view:{Tag}")
+    implementation("dev.marcellogalhardo:retained-navigation-view:{Tag}")
 }
 ```
 
 (Replace `{Tag}` with the [latest release version](https://github.com/marcellogalhardo/retained/releases))
 
-## Usage
+## Quick Start
 
-This section shows how to retain instances in activities and fragments. All examples use this class:
+All examples use this class:
 
 ```kotlin
 class Presenter(var counter: Int = 0)
 ```
 
-### Use Retained in Activities and Fragments
+### Activities & Fragments
 
 ```kotlin
-// Retain an instance in an Activity:
+// Scope to an Activity
 class CounterActivity : AppCompatActivity() {
     private val presenter: Presenter by retain { Presenter() }
 }
 
-// Retain an instance in a Fragment:
+// Scope to a Fragment
 class CounterFragment : Fragment() {
     private val presenter: Presenter by retain { Presenter() }
 }
 
-// Share an instance between Fragments scoped to the Activity
+// Share across Fragments scoped to the host Activity
 class CounterFragment : Fragment() {
     private val sharedPresenter: Presenter by retainInActivity { Presenter() }
 }
 
-// Share an instance between Fragments scoped to the NavGraph
+// Share across Fragments scoped to a Navigation graph
 class CounterFragment : Fragment() {
     private val presenter: Presenter by retainInNavGraph(R.navigation.nav_graph) { Presenter() }
 }
 ```
 
-### Use Retained in Compose
+### Compose
 
 ```kotlin
 @Composable
@@ -77,95 +83,71 @@ fun CounterScreen() {
     // Scope to LocalViewModelStoreOwner (default)
     val presenter = retain { Presenter() }
 
-    // Scope to ComponentActivity (Android)
+    // Scope to the host ComponentActivity (Android)
     val activityPresenter = retainInActivity { Presenter() }
 
-    // Scope to a specific ViewModelStoreOwner (e.g. NavBackStackEntry)
-    val navBackStackEntry: NavBackStackEntry // Find NavBackStackEntry
+    // Scope to a specific ViewModelStoreOwner (such as NavBackStackEntry)
     val scopedPresenter = retain(owner = navBackStackEntry) { Presenter() }
 }
 ```
 
-### Advanced Usage
+### `RetainedEntry` (`SavedStateHandle` & `CoroutineScope`)
 
-#### Custom Parameters from Jetpack ViewModel
-
-When you retain an instance, `RetainedEntry` provides access to host parameters.
+The factory lambda receives a `RetainedEntry` backed by the host `ViewModel`, exposing `savedStateHandle`, `coroutineScope` (`viewModelScope`), `key`, and `retainedClass`:
 
 ```kotlin
-@Composable
-fun CounterScreen() {
-    val presenter = retain { entry: RetainedEntry ->
-        Presenter()
-    }
-    // ...
-}
-```
+class Presenter(
+    private val savedStateHandle: SavedStateHandle,
+    private val scope: CoroutineScope,
+)
 
-`RetainedEntry` provides a `SavedStateHandle` to save and restore state.
-
-```kotlin
 class CounterFragment : Fragment() {
-    private val presenter: Presenter by retain { entry -> 
-        Presenter(counter = entry.savedStateHandle.get<Int>("count") ?: 0)
+    private val presenter: Presenter by retain { entry ->
+        Presenter(
+            savedStateHandle = entry.savedStateHandle,
+            scope = entry.coroutineScope,
+        )
     }
-    // ...
 }
 ```
 
-`RetainedEntry` provides a `CoroutineScope` that matches `viewModelScope`.
+### Automatic Resource Cleanup (`AutoCloseable`)
 
-```kotlin
-class Presenter(scope: CoroutineScope) { /* ... */ }
-
-class SampleFragment : Fragment() {
-    private val presenter: Presenter by retain { entry -> 
-        Presenter(scope = entry.coroutineScope)
-    }
-    // ...
-}
-```
-
-For more details, see `RetainedEntry`.
-
-#### Automatic Resource Management (AutoCloseable)
-
-If a retained instance implements `AutoCloseable`, `retained` automatically closes it when the host `ViewModel` is cleared (`ViewModel.onCleared`).
+If a retained instance implements `AutoCloseable`, it closes automatically when the backing `ViewModel` clears:
 
 ```kotlin
 class ResourcePresenter : AutoCloseable {
     override fun close() {
-        // Automatically called when the host ViewModel is cleared
+        // Called automatically when the backing ViewModel clears
     }
 }
 ```
 
-#### View Support (Experimental)
+### Views (Experimental)
 
-You can also retain instances in a `View`. Use these modules:
+`retained-view` provides `View.retain`, `retainInView`, and `View.retainInActivity`. `retained-navigation-view` provides `View.retainInNavGraph` to scope instances to a Navigation graph.
 
-```gradle
-dependencies {
-    implementation 'dev.marcellogalhardo:retained-view:{Tag}'
-    implementation 'dev.marcellogalhardo:retained-navigation-view:{Tag}'
-}
+## Design Highlights
+
+- **Plain Kotlin classes**: retain any type while delegating storage and lifecycle to AndroidX `ViewModel`.
+- **Direct `ViewModel` context**: `RetainedEntry` provides `savedStateHandle` and `coroutineScope` (`viewModelScope`) directly in the factory lambda.
+- **Automatic cleanup**: `AutoCloseable` instances register with the backing `ViewModel` and close once when cleared.
+- **Scoped delegates**: consistent `retain` API across `ComponentActivity`, `Fragment`, `NavBackStackEntry`, `View`, and Compose.
+
+## License
+
 ```
+Copyright 2019 Marcello Galhardo
 
-The `retained-view` module provides `retain` and `retainInActivity` to scope instances to an `Activity` or `Fragment`. The `retained-navigation-view` module provides `retainInNavGraph` to scope instances to a `NavGraph`.
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
 
-License
--------
+   http://www.apache.org/licenses/LICENSE-2.0
 
-    Copyright 2019 Marcello Galhardo
-
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```

@@ -5,26 +5,29 @@ import kotlinx.coroutines.CoroutineScope
 import kotlin.reflect.KClass
 
 /**
- * Representation of a retained object entry hosted in a [androidx.lifecycle.ViewModel].
+ * Context for a retained instance hosted in a [androidx.lifecycle.ViewModel].
  */
 public interface RetainedEntry {
     /**
-     * @see [androidx.lifecycle.AbstractSavedStateViewModelFactory.create]
+     * Unique key identifying this retained entry within its [androidx.lifecycle.ViewModelStore].
      */
     public val key: String
 
     /**
-     * @see [androidx.lifecycle.AbstractSavedStateViewModelFactory.create]
+     * Class of the retained instance.
      */
     public val retainedClass: KClass<out Any>
 
     /**
+     * [CoroutineScope] bound to the backing [androidx.lifecycle.ViewModel] lifecycle.
+     * Cancelled when the retained entry is cleared.
+     *
      * @see [androidx.lifecycle.viewModelScope]
      */
     public val coroutineScope: CoroutineScope
 
     /**
-     * @see [androidx.lifecycle.AbstractSavedStateViewModelFactory]
+     * [SavedStateHandle] for saving and restoring state across process death.
      */
     public val savedStateHandle: SavedStateHandle
 }

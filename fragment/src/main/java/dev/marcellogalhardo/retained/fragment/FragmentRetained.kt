@@ -9,18 +9,21 @@ import dev.marcellogalhardo.retained.core.RetainedEntry
 import dev.marcellogalhardo.retained.core.retain
 
 /**
- * Returns a [Lazy] delegate to access a retained object by **default** scoped to this [Fragment]:
+ * Returns a [Retained] delegate scoped to the [Fragment] supplied by [findFragment].
  *
  * ```
  * class MyFragment : Fragment() {
- *     val vm by retainInFragment(getFragment = { this }) { ViewModel() }
+ *     val presenter by retainInFragment(findFragment = { requireParentFragment() }) { Presenter() }
  * }
- * class ViewModel(val name: String = "")
+ * class Presenter(val name: String = "")
  * ```
  *
- * This property can be accessed only after this [Fragment] is attached i.e., after
- * [Fragment.onAttach], and access prior to that will result in [IllegalStateException].
+ * Access this property only after the [Fragment] is attached (after [Fragment.onAttach]).
+ * Earlier access throws [IllegalStateException].
  *
+ * @param findFragment Supplies the [Fragment] that scopes the retained instance.
+ * @param key Unique key identifying the retained instance within the fragment scope.
+ * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
 @OptIn(InternalRetainedApi::class)
@@ -36,26 +39,21 @@ public inline fun <reified T : Any> retainInFragment(
     )
 
 /**
- * Returns a [Lazy] delegate to access a retained object by **default** scoped to this [Fragment]:
+ * Returns a [Retained] delegate scoped to this [Fragment].
  *
  * ```
  * class MyFragment : Fragment() {
- *     val vm by retain { ViewModel() }
+ *     val presenter by retain { Presenter() }
  * }
- * class ViewModel(val name: String = "")
+ * class Presenter(val name: String = "")
  * ```
  *
- * Default scope may be overridden with parameter [getFragment]:
- * ```
- * class MyFragment : Fragment() {
- *     val vm by retain({ parentFragment }) { ViewModel() }
- * }
- * ```
+ * Access this property only after this [Fragment] is attached (after [Fragment.onAttach]).
+ * Earlier access throws [IllegalStateException].
  *
- * This property can be accessed only after this [Fragment] is attached i.e., after
- * [Fragment.onAttach], and access prior to that will result in [IllegalStateException].
- *
- * @see retain
+ * @param key Unique key identifying the retained instance within the fragment scope.
+ * @param instantiate Factory that creates the retained instance on first access.
+ * @see retainInFragment
  */
 public inline fun <reified T : Any> Fragment.retain(
     key: String = T::class.java.name,
@@ -68,19 +66,20 @@ public inline fun <reified T : Any> Fragment.retain(
     )
 
 /**
- * Returns a [Lazy] delegate to access a retained object by **default** scoped to this
- * [FragmentActivity]:
+ * Returns a [Retained] delegate scoped to the host [FragmentActivity].
  *
  * ```
  * class MyFragment : Fragment() {
- *     val vm by retainInActivity { ViewModel() }
+ *     val presenter by retainInActivity { Presenter() }
  * }
- * class ViewModel(val name: String = "")
+ * class Presenter(val name: String = "")
  * ```
  *
- * This property can be accessed only after this [Fragment] is attached i.e., after
- * [Fragment.onAttach], and access prior to that will result in [IllegalStateException].
+ * Access this property only after this [Fragment] is attached (after [Fragment.onAttach]).
+ * Earlier access throws [IllegalStateException].
  *
+ * @param key Unique key identifying the retained instance within the activity scope.
+ * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
 public inline fun <reified T : Any> Fragment.retainInActivity(

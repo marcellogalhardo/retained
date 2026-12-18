@@ -1,9 +1,8 @@
 package dev.marcellogalhardo.retained.core
 
 /**
- * Marks declarations that are **internal** in Retained API, which means that should not be used
- * outside of `dev.marcellogalhardo.retained`, because their signatures and semantics will change
- * between future releases without any warnings and without providing any migration aids.
+ * Marks internal Retained APIs.
+ * Do not use outside `dev.marcellogalhardo.retained`; signatures and behavior may change without notice.
  */
 @Retention(value = AnnotationRetention.BINARY)
 @Target(
