@@ -30,26 +30,26 @@ A lightweight Kotlin Multiplatform library built on top of AndroidX `ViewModel` 
 ```kotlin
 dependencies {
     // Core Kotlin Multiplatform support
-    implementation("dev.marcellogalhardo:retained-core:{Tag}")
+    implementation("dev.marcellogalhardo.retained:retained-core:{Tag}")
 
     // Activity support
-    implementation("dev.marcellogalhardo:retained-activity:{Tag}")
+    implementation("dev.marcellogalhardo.retained:retained-activity:{Tag}")
 
     // Compose support (includes Navigation 3 via LocalViewModelStoreOwner)
-    implementation("dev.marcellogalhardo:retained-compose:{Tag}")
+    implementation("dev.marcellogalhardo.retained:retained-compose:{Tag}")
 
     // Fragment support (includes Activity support)
-    implementation("dev.marcellogalhardo:retained-fragment:{Tag}")
+    implementation("dev.marcellogalhardo.retained:retained-fragment:{Tag}")
 
     // Navigation 2 support
-    implementation("dev.marcellogalhardo:retained-navigation:{Tag}")
+    implementation("dev.marcellogalhardo.retained:retained-navigation:{Tag}")
 
     // Navigation 2 with Fragment support (includes Navigation support)
-    implementation("dev.marcellogalhardo:retained-navigation-fragment:{Tag}")
+    implementation("dev.marcellogalhardo.retained:retained-navigation-fragment:{Tag}")
 
     // View support
-    implementation("dev.marcellogalhardo:retained-view:{Tag}")
-    implementation("dev.marcellogalhardo:retained-navigation-view:{Tag}")
+    implementation("dev.marcellogalhardo.retained:retained-view:{Tag}")
+    implementation("dev.marcellogalhardo.retained:retained-navigation-view:{Tag}")
 }
 ```
 

@@ -1,7 +1,7 @@
 apply plugin: 'com.vanniktech.maven.publish'
 
 mavenPublishing {
-    coordinates('dev.marcellogalhardo', PUBLISH_ARTIFACT_ID, '2.0.0')
+    coordinates('dev.marcellogalhardo.retained', PUBLISH_ARTIFACT_ID, '2.0.0')
 
     pom {
         name = PUBLISH_ARTIFACT_ID
