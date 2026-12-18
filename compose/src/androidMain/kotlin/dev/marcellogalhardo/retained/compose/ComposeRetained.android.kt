@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisallowComposableCalls
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import dev.marcellogalhardo.retained.core.ExperimentalRetainedApi
 import dev.marcellogalhardo.retained.core.RetainedEntry
 
 /**
@@ -26,7 +25,6 @@ import dev.marcellogalhardo.retained.core.RetainedEntry
  * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
-@ExperimentalRetainedApi
 @Composable
 public inline fun <reified T : Any> retainInActivity(
     key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",

@@ -1,11 +1,10 @@
-@file:OptIn(ExperimentalRetainedApi::class)
-
 package dev.marcellogalhardo.retained.navigation
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.testing.launchFragmentInContainer
 import androidx.lifecycle.Lifecycle
@@ -15,7 +14,6 @@ import androidx.navigation.fragment.fragment
 import androidx.navigation.navigation
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
-import dev.marcellogalhardo.retained.core.ExperimentalRetainedApi
 import dev.marcellogalhardo.retained.core.RetainedEntry
 import dev.marcellogalhardo.retained.navigation.fragment.retainInNavGraph
 import dev.marcellogalhardo.retained.navigation.view.retainInNavGraph
@@ -92,6 +90,27 @@ internal class NavigationRetainedTest {
         }
     }
 
+    @Test
+    fun `should isolate View retainInNavGraph instances by view id and type`() {
+        launchFragmentInContainer { NavHostFragment() }.run {
+            onFragment { navHost ->
+                setupGraph(navHost)
+                val fragment = navHost.childFragmentManager.primaryNavigationFragment as NavTestFragment
+                val firstView = fragment.firstChild
+                val secondView = fragment.secondChild
+
+                val firstCounter by firstView.retainInNavGraph(GRAPH_ID) { entry -> NavCounter(entry) }
+                val secondCounter by secondView.retainInNavGraph(GRAPH_ID) { entry -> NavCounter(entry) }
+                val otherType by firstView.retainInNavGraph(GRAPH_ID) { entry -> SecondaryNavState(entry) }
+
+                assertThat(firstCounter).isNotSameInstanceAs(secondCounter)
+                assertThat(firstCounter.entry.key).isEqualTo("${NavCounter::class.qualifiedName}:3001")
+                assertThat(secondCounter.entry.key).isEqualTo("${NavCounter::class.qualifiedName}:3002")
+                assertThat(otherType.entry.key).isEqualTo("${SecondaryNavState::class.qualifiedName}:3001")
+            }
+        }
+    }
+
     @Suppress("DEPRECATION")
     private fun setupGraph(navHost: NavHostFragment) {
         navHost.navController.graph =
@@ -113,12 +132,30 @@ internal class NavigationRetainedTest {
 }
 
 internal class NavTestFragment : Fragment() {
+    lateinit var firstChild: View
+        private set
+
+    lateinit var secondChild: View
+        private set
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
-    ): View = View(requireContext())
+    ): View {
+        val context = requireContext()
+        firstChild = View(context).apply { id = 3001 }
+        secondChild = View(context).apply { id = 3002 }
+        return LinearLayout(context).apply {
+            addView(firstChild)
+            addView(secondChild)
+        }
+    }
 }
+
+private class SecondaryNavState(
+    val entry: RetainedEntry,
+)
 
 private class NavCounter(
     val entry: RetainedEntry,

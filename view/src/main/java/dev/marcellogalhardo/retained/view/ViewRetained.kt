@@ -8,9 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.findViewTreeViewModelStoreOwner
-import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.navigation.NavBackStackEntry
-import dev.marcellogalhardo.retained.core.ExperimentalRetainedApi
 import dev.marcellogalhardo.retained.core.InternalRetainedApi
 import dev.marcellogalhardo.retained.core.Retained
 import dev.marcellogalhardo.retained.core.RetainedEntry
@@ -38,12 +36,12 @@ import dev.marcellogalhardo.retained.core.retain
 @OptIn(InternalRetainedApi::class)
 public inline fun <reified T : Any> retainInView(
     noinline findView: () -> View,
-    key: String = "${findView().id}:${T::class.java.name}",
+    key: String = "${T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance"}:${findView().id}",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retain(
-        key = key,
         findOwner = { findView().findViewModelStoreOwnerOrThrow() },
+        key = key,
         instantiate = instantiate,
     )
 
@@ -65,10 +63,8 @@ public inline fun <reified T : Any> retainInView(
  * @param instantiate Factory that creates the retained instance on first access.
  * @see retainInView
  */
-@OptIn(InternalRetainedApi::class)
-@ExperimentalRetainedApi
 public inline fun <reified T : Any> View.retain(
-    key: String = T::class.java.name,
+    key: String = "${T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance"}:$id",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retainInView(
@@ -95,27 +91,21 @@ public inline fun <reified T : Any> View.retain(
  * @see retain
  */
 @OptIn(InternalRetainedApi::class)
-@ExperimentalRetainedApi
 public inline fun <reified T : Any> View.retainInActivity(
-    key: String = T::class.java.name,
+    key: String = "${T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance"}:$id",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retain(
-        key = key,
         findOwner = { context.findActivity() },
+        key = key,
         instantiate = instantiate,
     )
 
 @PublishedApi
-internal fun View.findViewModelStoreOwnerOrThrow(): ViewModelStoreOwner {
-    val owner =
-        checkNotNull(findViewTreeViewModelStoreOwner()) {
-            "Your view is not yet attached, and thus its ViewModelStoreOwner is null."
-        }
-    // Cache resolved owner on this View to avoid walking the view tree again.
-    setViewTreeViewModelStoreOwner(owner)
-    return owner
-}
+internal fun View.findViewModelStoreOwnerOrThrow(): ViewModelStoreOwner =
+    checkNotNull(findViewTreeViewModelStoreOwner()) {
+        "Your view is not yet attached, and thus its ViewModelStoreOwner is null."
+    }
 
 // Unwrap ContextWrapper layers (such as ContextThemeWrapper) to reach the host Activity.
 @PublishedApi

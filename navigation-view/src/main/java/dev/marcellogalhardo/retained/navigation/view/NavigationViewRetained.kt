@@ -3,7 +3,6 @@ package dev.marcellogalhardo.retained.navigation.view
 import android.view.View
 import androidx.annotation.IdRes
 import androidx.navigation.findNavController
-import dev.marcellogalhardo.retained.core.ExperimentalRetainedApi
 import dev.marcellogalhardo.retained.core.Retained
 import dev.marcellogalhardo.retained.core.RetainedEntry
 import dev.marcellogalhardo.retained.navigation.retainInNavGraph
@@ -25,10 +24,9 @@ import dev.marcellogalhardo.retained.navigation.retainInNavGraph
  * @param instantiate Factory that creates the retained instance on first access.
  * @see retainInNavGraph
  */
-@ExperimentalRetainedApi
 public inline fun <reified T : Any> View.retainInNavGraph(
     @IdRes navGraphId: Int,
-    key: String = id.toString(),
+    key: String = "${T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance"}:$id",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retainInNavGraph(

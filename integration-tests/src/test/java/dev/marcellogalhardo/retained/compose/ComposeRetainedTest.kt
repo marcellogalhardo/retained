@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalRetainedApi::class)
-
 package dev.marcellogalhardo.retained.compose
 
 import androidx.compose.runtime.mutableStateOf
@@ -22,7 +20,6 @@ import androidx.test.core.app.launchActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import dev.marcellogalhardo.retained.activity.EmptyActivity
-import dev.marcellogalhardo.retained.core.ExperimentalRetainedApi
 import dev.marcellogalhardo.retained.core.RetainedEntry
 import org.junit.Test
 import org.junit.runner.RunWith

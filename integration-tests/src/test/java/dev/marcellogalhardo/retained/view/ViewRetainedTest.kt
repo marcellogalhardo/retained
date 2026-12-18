@@ -1,16 +1,14 @@
-@file:OptIn(ExperimentalRetainedApi::class)
-
 package dev.marcellogalhardo.retained.view
 
 import android.content.ContextWrapper
 import android.view.View
+import android.widget.LinearLayout
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.core.app.launchActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import dev.marcellogalhardo.retained.activity.EmptyActivity
-import dev.marcellogalhardo.retained.core.ExperimentalRetainedApi
 import dev.marcellogalhardo.retained.core.Retained
 import dev.marcellogalhardo.retained.core.RetainedEntry
 import org.junit.Assert.assertThrows
@@ -55,14 +53,43 @@ internal class ViewRetainedTest {
     }
 
     @Test
-    fun `should retain object via retainInView with view id key`() {
+    fun `should retain object via retainInView with name and view id key`() {
         launchActivity<EmptyActivity>().run {
             onActivity { activity ->
                 val view = View(activity).apply { id = 99 }
                 activity.setContentView(view)
 
                 val vm by retainInView(findView = { view }) { entry -> ViewCounter(entry) }
-                assertThat(vm.entry.key).isEqualTo("99:${ViewCounter::class.java.name}")
+                assertThat(vm.entry.key).isEqualTo("${ViewCounter::class.qualifiedName}:99")
+            }
+        }
+    }
+
+    @Test
+    fun `should isolate retained instances by view id and type`() {
+        launchActivity<EmptyActivity>().run {
+            onActivity { activity ->
+                val firstView = View(activity).apply { id = 101 }
+                val secondView = View(activity).apply { id = 102 }
+                val container =
+                    LinearLayout(activity).apply {
+                        addView(firstView)
+                        addView(secondView)
+                    }
+                activity.setContentView(container)
+
+                val firstCounter by firstView.retain { entry -> ViewCounter(entry) }
+                val secondCounter by secondView.retain { entry -> ViewCounter(entry) }
+                val otherType by firstView.retain { entry -> SecondaryViewState(entry) }
+                val activityFirst by firstView.retainInActivity { entry -> ViewCounter(entry) }
+                val activitySecond by secondView.retainInActivity { entry -> ViewCounter(entry) }
+
+                assertThat(firstCounter).isNotSameInstanceAs(secondCounter)
+                assertThat(firstCounter.entry.key).isEqualTo("${ViewCounter::class.qualifiedName}:101")
+                assertThat(secondCounter.entry.key).isEqualTo("${ViewCounter::class.qualifiedName}:102")
+                assertThat(otherType.entry.key).isEqualTo("${SecondaryViewState::class.qualifiedName}:101")
+                assertThat(activityFirst).isSameInstanceAs(firstCounter)
+                assertThat(activitySecond).isSameInstanceAs(secondCounter)
             }
         }
     }
@@ -116,3 +143,7 @@ private class ViewCounter(
         closeCount++
     }
 }
+
+private class SecondaryViewState(
+    val entry: RetainedEntry,
+)

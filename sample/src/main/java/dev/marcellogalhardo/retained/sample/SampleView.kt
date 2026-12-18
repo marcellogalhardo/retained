@@ -6,10 +6,8 @@ import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.findFragment
-import dev.marcellogalhardo.retained.core.ExperimentalRetainedApi
 import dev.marcellogalhardo.retained.view.retain
 
-@OptIn(ExperimentalRetainedApi::class)
 class SampleView(
     context: Context,
     attrs: AttributeSet,
