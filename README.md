@@ -6,10 +6,10 @@ A lightweight Kotlin Multiplatform library built on top of AndroidX `ViewModel` 
 
 - `retained-core`: `Retained`, `RetainedEntry`, and `retain`.
 - `retained-activity`: `ComponentActivity.retain` and `retainInActivity`.
+- `retained-compose`: `retain` and Android `retainInActivity` for Jetpack Compose (works out of the box with Navigation 3).
 - `retained-fragment`: `Fragment.retain`, `retainInFragment`, and `Fragment.retainInActivity` (includes `retained-activity`).
 - `retained-navigation`: `NavBackStackEntry.retain` and `retainInNavGraph`.
 - `retained-navigation-fragment`: `Fragment.retainInNavGraph` (includes `retained-navigation`).
-- `retained-compose`: `retain` and Android `retainInActivity` for Jetpack Compose (works out of the box with Navigation 3).
 - `retained-view`: `View.retain`, `retainInView`, and `View.retainInActivity`.
 - `retained-navigation-view`: `View.retainInNavGraph`.
 
@@ -23,6 +23,9 @@ dependencies {
     // Activity support
     implementation("dev.marcellogalhardo:retained-activity:{Tag}")
 
+    // Compose support (includes Navigation 3 via LocalViewModelStoreOwner)
+    implementation("dev.marcellogalhardo:retained-compose:{Tag}")
+
     // Fragment support (includes Activity support)
     implementation("dev.marcellogalhardo:retained-fragment:{Tag}")
 
@@ -31,9 +34,6 @@ dependencies {
 
     // Navigation 2 with Fragment support (includes Navigation support)
     implementation("dev.marcellogalhardo:retained-navigation-fragment:{Tag}")
-
-    // Compose support (includes Navigation 3 via LocalViewModelStoreOwner)
-    implementation("dev.marcellogalhardo:retained-compose:{Tag}")
 
     // View support
     implementation("dev.marcellogalhardo:retained-view:{Tag}")
@@ -51,27 +51,12 @@ All examples use this class:
 class Presenter(var counter: Int = 0)
 ```
 
-### Activities & Fragments
+### Activity
 
 ```kotlin
-// Scope to an Activity (survives configuration changes until finish)
-class CounterActivity : AppCompatActivity() {
+// Scope to a ComponentActivity (survives configuration changes until finish)
+class CounterActivity : ComponentActivity() {
     private val presenter: Presenter by retain { Presenter() }
-}
-
-// Scope to a Fragment (cleared when the Fragment is destroyed)
-class CounterFragment : Fragment() {
-    private val presenter: Presenter by retain { Presenter() }
-}
-
-// Share across Fragments scoped to the host Activity
-class CounterFragment : Fragment() {
-    private val sharedPresenter: Presenter by retainInActivity { Presenter() }
-}
-
-// Share across Fragments scoped to a Navigation 2 graph
-class CounterFragment : Fragment() {
-    private val presenter: Presenter by retainInNavGraph(R.navigation.nav_graph) { Presenter() }
 }
 ```
 
@@ -142,6 +127,25 @@ fun AppNavDisplay(backStack: List<Any>) {
 }
 ```
 
+### Fragment
+
+```kotlin
+// Scope to a Fragment (cleared when the Fragment is destroyed)
+class CounterFragment : Fragment() {
+    private val presenter: Presenter by retain { Presenter() }
+}
+
+// Share across Fragments scoped to the host Activity
+class CounterFragment : Fragment() {
+    private val sharedPresenter: Presenter by retainInActivity { Presenter() }
+}
+
+// Share across Fragments scoped to a Navigation 2 graph
+class CounterFragment : Fragment() {
+    private val presenter: Presenter by retainInNavGraph(R.navigation.nav_graph) { Presenter() }
+}
+```
+
 ### Views
 
 `retained-view` provides `View.retain`, `retainInView`, and `View.retainInActivity`. `retained-navigation-view` provides `View.retainInNavGraph`. All View delegates default their key to `<qualifiedName>:<viewId>` so multiple instances of the same `View` stay isolated by ID:
@@ -172,7 +176,7 @@ class Presenter(
     private val scope: CoroutineScope,
 )
 
-class CounterFragment : Fragment() {
+class CounterActivity : ComponentActivity() {
     private val presenter: Presenter by retain { entry ->
         // Reuse the backing ViewModel SavedStateHandle and viewModelScope
         Presenter(
