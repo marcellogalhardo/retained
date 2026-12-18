@@ -46,7 +46,7 @@ internal class ViewRetainedTest {
                 val retained = detachedView.retain { entry -> ViewCounter(entry) }
 
                 assertThrows(IllegalStateException::class.java) {
-                    retained.value
+                    val _ = retained.value
                 }
             }
         }
@@ -123,7 +123,7 @@ internal class ViewRetainedTest {
         val retained = view.retainInActivity { entry -> ViewCounter(entry) }
 
         assertThrows(IllegalStateException::class.java) {
-            retained.value
+            val _ = retained.value
         }
     }
 }

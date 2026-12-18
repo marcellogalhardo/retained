@@ -46,6 +46,12 @@ subprojects {
         }
     }
 
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask).configureEach {
+        compilerOptions {
+            freeCompilerArgs.add("-Xreturn-value-checker=full")
+        }
+    }
+
     tasks.withType(Test).configureEach {
         if (hasProperty('failOnNoDiscoveredTests')) {
             failOnNoDiscoveredTests = false
