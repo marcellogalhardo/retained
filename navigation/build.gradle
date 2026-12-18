@@ -1,5 +1,4 @@
 apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
 
 ext {
     PUBLISH_ARTIFACT_ID = 'retained-navigation'
@@ -29,16 +28,18 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-        allWarningsAsErrors = true
-        freeCompilerArgs += ["-Xexplicit-api=strict"]
-    }
-
     testOptions {
         unitTests {
             includeAndroidResources = true
         }
+    }
+}
+
+kotlin {
+    explicitApi()
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        allWarningsAsErrors = true
     }
 }
 

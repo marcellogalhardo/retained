@@ -1,5 +1,5 @@
-apply plugin: 'com.android.library'
 apply plugin: 'kotlin-multiplatform'
+apply plugin: 'com.android.kotlin.multiplatform.library'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 ext {
@@ -8,31 +8,19 @@ ext {
 
 apply from: "${rootProject.projectDir}/scripts/publish-module.gradle"
 
-android {
-    namespace 'dev.marcellogalhardo.retained.compose'
-    compileSdk 37
-
-    defaultConfig {
-        minSdk 23
-        consumerProguardFiles 'consumer-rules.pro'
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-
-    buildFeatures {
-        compose true
-    }
-}
-
 kotlin {
-    androidTarget {
+    explicitApi()
+
+    androidLibrary {
+        namespace = 'dev.marcellogalhardo.retained.compose'
+        compileSdk = 37
+        minSdk = 23
+
+        withHostTest {}
+
         compilerOptions {
             jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
             allWarningsAsErrors = true
-            freeCompilerArgs.add("-Xexplicit-api=strict")
         }
     }
 
@@ -50,11 +38,6 @@ kotlin {
             dependencies {
                 implementation libs.androidx.activity.core
                 implementation libs.androidx.compose.ui
-            }
-        }
-        commonTest {
-            dependencies {
-                implementation libs.junit.core
             }
         }
     }

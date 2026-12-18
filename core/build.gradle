@@ -1,5 +1,5 @@
-apply plugin: 'com.android.library'
 apply plugin: 'kotlin-multiplatform'
+apply plugin: 'com.android.kotlin.multiplatform.library'
 
 ext {
     PUBLISH_ARTIFACT_ID = 'retained-core'
@@ -7,33 +7,21 @@ ext {
 
 apply from: "${rootProject.projectDir}/scripts/publish-module.gradle"
 
-android {
-    namespace 'dev.marcellogalhardo.retained.core'
-    compileSdk 37
+kotlin {
+    explicitApi()
 
-    defaultConfig {
-        minSdk 23
-        consumerProguardFiles 'consumer-rules.pro'
-    }
+    androidLibrary {
+        namespace = 'dev.marcellogalhardo.retained.core'
+        compileSdk = 37
+        minSdk = 23
 
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-
-    testOptions {
-        unitTests {
+        withHostTest {
             returnDefaultValues = true
         }
-    }
-}
 
-kotlin {
-    androidTarget {
         compilerOptions {
             jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
             allWarningsAsErrors = true
-            freeCompilerArgs.add("-Xexplicit-api=strict")
         }
     }
 

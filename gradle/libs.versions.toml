@@ -32,13 +32,13 @@ google-truth = { group = "com.google.truth", name = "truth", version = "1.4.5" }
 gradle-kotlin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 gradle-compose = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
 gradle-kotlinter = { group = "org.jmailen.gradle", name = "kotlinter-gradle", version = "5.0.1" }
-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version = "9.3.1" }
+gradle-plugin = { group = "com.android.tools.build", name = "gradle", version = "9.5.3" }
 junit-core = { group = "junit", name = "junit", version = "4.13.2" }
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
 robolectric-core = { group = "org.robolectric", name = "robolectric", version = "4.16.1" }
 
 [plugins]
-vanniktech-publish = { id = "com.vanniktech.maven.publish", version = "0.30.0" }
+vanniktech-publish = { id = "com.vanniktech.maven.publish", version = "0.37.0" }
 dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.21.0" }
 binary-compatibility-validator = { id = "org.jetbrains.kotlinx.binary-compatibility-validator", version = "0.18.2" }
 dedebug = { id = "com.autonomousapps.dedebug", version = "0.1" }
