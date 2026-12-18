@@ -33,14 +33,14 @@ public interface Retained<out T : Any> : ReadOnlyProperty<Any?, T> {
  * Access this property only after the [ViewModelStoreOwner] is ready to provide a [ViewModel].
  * Earlier access throws [IllegalStateException].
  *
- * @param key Unique key identifying the retained instance within the owner scope.
  * @param findOwner Supplies the [ViewModelStoreOwner] that scopes the retained instance.
+ * @param key Unique key identifying the retained instance within the owner scope.
  * @param instantiate Factory that creates the retained instance on first access.
  */
 @InternalRetainedApi
 public inline fun <reified T : Any> retain(
-    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
     noinline findOwner: () -> ViewModelStoreOwner,
+    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     LazyRetained(

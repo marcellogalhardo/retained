@@ -29,12 +29,12 @@ import dev.marcellogalhardo.retained.core.retain
 @OptIn(InternalRetainedApi::class)
 public inline fun <reified T : Any> retainInFragment(
     noinline findFragment: () -> Fragment,
-    key: String = T::class.java.name,
+    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retain(
-        key = key,
         findOwner = findFragment,
+        key = key,
         instantiate = instantiate,
     )
 
@@ -56,7 +56,7 @@ public inline fun <reified T : Any> retainInFragment(
  * @see retainInFragment
  */
 public inline fun <reified T : Any> Fragment.retain(
-    key: String = T::class.java.name,
+    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retainInFragment(
@@ -83,7 +83,7 @@ public inline fun <reified T : Any> Fragment.retain(
  * @see retain
  */
 public inline fun <reified T : Any> Fragment.retainInActivity(
-    key: String = T::class.java.name,
+    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retainInActivity(

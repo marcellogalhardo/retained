@@ -20,13 +20,13 @@ import dev.marcellogalhardo.retained.core.retain
  */
 @OptIn(InternalRetainedApi::class)
 public inline fun <reified T : Any> retainInNavGraph(
-    crossinline findNavGraph: () -> NavBackStackEntry,
-    key: String = T::class.java.name,
+    noinline findNavGraph: () -> NavBackStackEntry,
+    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retain(
+        findOwner = findNavGraph,
         key = key,
-        findOwner = { findNavGraph() },
         instantiate = instantiate,
     )
 
@@ -42,11 +42,11 @@ public inline fun <reified T : Any> retainInNavGraph(
  */
 @OptIn(InternalRetainedApi::class)
 public inline fun <reified T : Any> NavBackStackEntry.retain(
-    key: String = T::class.java.name,
+    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retain(
-        key = key,
         findOwner = { this },
+        key = key,
         instantiate = instantiate,
     )

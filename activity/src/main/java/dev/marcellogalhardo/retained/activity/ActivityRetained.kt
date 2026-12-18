@@ -28,12 +28,12 @@ import dev.marcellogalhardo.retained.core.retain
 @OptIn(InternalRetainedApi::class)
 public inline fun <reified T : Any> retainInActivity(
     noinline findActivity: () -> ComponentActivity,
-    key: String = T::class.java.name,
+    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retain(
-        key = key,
         findOwner = findActivity,
+        key = key,
         instantiate = instantiate,
     )
 
@@ -55,7 +55,7 @@ public inline fun <reified T : Any> retainInActivity(
  * @see retainInActivity
  */
 public inline fun <reified T : Any> ComponentActivity.retain(
-    key: String = T::class.java.name,
+    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retainInActivity(

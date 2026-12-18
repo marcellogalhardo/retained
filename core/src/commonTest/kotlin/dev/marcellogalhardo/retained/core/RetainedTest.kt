@@ -17,7 +17,6 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import com.google.common.truth.Truth.assertThat
-import dev.marcellogalhardo.retained.core.internal.EagerRetained
 import kotlin.test.Test
 
 internal class RetainedTest {
@@ -80,29 +79,6 @@ internal class RetainedTest {
         assertThat(first).isNotSameInstanceAs(second)
         assertThat(first.entry.key).isEqualTo("a")
         assertThat(second.entry.key).isEqualTo("b")
-    }
-
-    @Test
-    fun eagerRetained_instantiatesImmediatelyAndMemoizes() {
-        val owner = TestRetainedOwner()
-        var instantiateCount = 0
-
-        val retained =
-            EagerRetained(
-                key = "eager",
-                retainedClass = TestPayload::class,
-                owner = owner,
-                instantiate = { entry ->
-                    instantiateCount++
-                    TestPayload(entry)
-                },
-            )
-
-        assertThat(instantiateCount).isEqualTo(1)
-
-        val delegated by retained
-        assertThat(delegated).isSameInstanceAs(retained.value)
-        assertThat(instantiateCount).isEqualTo(1)
     }
 }
 

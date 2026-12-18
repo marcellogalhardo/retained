@@ -28,7 +28,7 @@ import dev.marcellogalhardo.retained.navigation.retainInNavGraph
  */
 public inline fun <reified T : Any> Fragment.retainInNavGraph(
     @IdRes navGraphId: Int,
-    key: String = T::class.java.name,
+    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     retainInNavGraph(

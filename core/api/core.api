@@ -15,12 +15,6 @@ public abstract interface class dev/marcellogalhardo/retained/core/RetainedEntry
 	public abstract fun getSavedStateHandle ()Landroidx/lifecycle/SavedStateHandle;
 }
 
-public final class dev/marcellogalhardo/retained/core/internal/EagerRetained : dev/marcellogalhardo/retained/core/Retained {
-	public fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;Landroidx/lifecycle/ViewModelStoreOwner;Lkotlin/jvm/functions/Function1;)V
-	public fun getValue ()Ljava/lang/Object;
-	public fun getValue (Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;
-}
-
 public final class dev/marcellogalhardo/retained/core/internal/LazyRetained : dev/marcellogalhardo/retained/core/Retained {
 	public fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
 	public fun getValue ()Ljava/lang/Object;
