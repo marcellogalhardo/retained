@@ -9,7 +9,7 @@ A lightweight Kotlin Multiplatform library built on top of AndroidX `ViewModel` 
 - `retained-fragment`: `Fragment.retain`, `retainInFragment`, and `Fragment.retainInActivity` (includes `retained-activity`).
 - `retained-navigation`: `NavBackStackEntry.retain` and `retainInNavGraph`.
 - `retained-navigation-fragment`: `Fragment.retainInNavGraph` (includes `retained-navigation`).
-- `retained-compose`: `retain` and Android `retainInActivity` for Jetpack Compose.
+- `retained-compose`: `retain` and Android `retainInActivity` for Jetpack Compose (works out of the box with Navigation 3).
 - `retained-view`: `View.retain`, `retainInView`, and `View.retainInActivity`.
 - `retained-navigation-view`: `View.retainInNavGraph`.
 
@@ -26,13 +26,13 @@ dependencies {
     // Fragment support (includes Activity support)
     implementation("dev.marcellogalhardo:retained-fragment:{Tag}")
 
-    // Navigation support
+    // Navigation 2 support
     implementation("dev.marcellogalhardo:retained-navigation:{Tag}")
 
-    // Navigation with Fragment support (includes Navigation support)
+    // Navigation 2 with Fragment support (includes Navigation support)
     implementation("dev.marcellogalhardo:retained-navigation-fragment:{Tag}")
 
-    // Compose support
+    // Compose support (includes Navigation 3 via LocalViewModelStoreOwner)
     implementation("dev.marcellogalhardo:retained-compose:{Tag}")
 
     // View support
@@ -54,12 +54,12 @@ class Presenter(var counter: Int = 0)
 ### Activities & Fragments
 
 ```kotlin
-// Scope to an Activity
+// Scope to an Activity (survives configuration changes until finish)
 class CounterActivity : AppCompatActivity() {
     private val presenter: Presenter by retain { Presenter() }
 }
 
-// Scope to a Fragment
+// Scope to a Fragment (cleared when the Fragment is destroyed)
 class CounterFragment : Fragment() {
     private val presenter: Presenter by retain { Presenter() }
 }
@@ -69,7 +69,7 @@ class CounterFragment : Fragment() {
     private val sharedPresenter: Presenter by retainInActivity { Presenter() }
 }
 
-// Share across Fragments scoped to a Navigation graph
+// Share across Fragments scoped to a Navigation 2 graph
 class CounterFragment : Fragment() {
     private val presenter: Presenter by retainInNavGraph(R.navigation.nav_graph) { Presenter() }
 }
@@ -86,26 +86,79 @@ fun CounterScreen() {
     // Scope to the host ComponentActivity (Android)
     val activityPresenter = retainInActivity { Presenter() }
 
-    // Scope to a specific ViewModelStoreOwner (such as NavBackStackEntry)
+    // Scope to an explicit ViewModelStoreOwner (such as NavBackStackEntry)
     val scopedPresenter = retain(owner = navBackStackEntry) { Presenter() }
 }
 ```
 
-Because `retain` reads `LocalViewModelStoreOwner.current` by default, it also works with Compose `ViewModelStoreOwner` scoping APIs (such as `rememberViewModelStoreOwner`) and `SaveableStateHolder` (`rememberSaveableStateHolder`):
+#### Navigation 3
+
+`retained-compose` works out of the box with Navigation 3 (no extra module required). `rememberViewModelStoreNavEntryDecorator()` provides a per-entry `ViewModelStoreOwner` through `LocalViewModelStoreOwner`:
+
+```kotlin
+@Composable
+fun AppNavDisplay(backStack: List<Any>) {
+    NavDisplay(
+        backStack = backStack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            // Provides a per-entry ViewModelStoreOwner via LocalViewModelStoreOwner
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<CounterRoute> {
+                // Scoped to this Navigation 3 entry; cleared when popped
+                val presenter = retain { entry ->
+                    Presenter(savedStateHandle = entry.savedStateHandle)
+                }
+                CounterScreen(presenter)
+            }
+        },
+    )
+}
+```
+
+#### Custom `ViewModelStoreOwner` & `SaveableStateHolder`
+
+Because `retain` delegates to `ViewModelStoreOwner`, it works with AndroidX `ViewModelStoreProvider` and `ViewModelStoreOwner` scoping APIs both inside and outside Compose. In Compose, combine `rememberViewModelStoreOwner` with `rememberSaveableStateHolder`:
 
 ```kotlin
 @Composable
 fun TabContainer(activeTab: String) {
     val saveableStateHolder = rememberSaveableStateHolder()
     saveableStateHolder.SaveableStateProvider(activeTab) {
+        // Create or reuse a ViewModelStoreOwner scoped to this tab key
         val owner = rememberViewModelStoreOwner(key = activeTab)
         CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+            // Scoped to the active tab owner and backed by its SavedStateHandle
             val presenter = retain { entry ->
                 Presenter(savedStateHandle = entry.savedStateHandle)
             }
             TabContent(presenter)
         }
     }
+}
+```
+
+Outside Compose, any `ViewModelStoreOwner` (including owners created by `ViewModelStoreProvider`) works directly with `retain(findOwner = { owner })` from `retained-core`.
+
+### Views
+
+`retained-view` provides `View.retain`, `retainInView`, and `View.retainInActivity`. `retained-navigation-view` provides `View.retainInNavGraph`. All View delegates default their key to `<qualifiedName>:<viewId>` so multiple instances of the same `View` stay isolated by ID:
+
+```kotlin
+class CounterView(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : View(context, attrs) {
+    // Scope to the nearest ViewTreeViewModelStoreOwner (Fragment, Activity, or NavBackStackEntry)
+    private val presenter: Presenter by retain { Presenter() }
+
+    // Scope directly to the host ComponentActivity (available before attach)
+    private val activityPresenter: Presenter by retainInActivity { Presenter() }
+
+    // Scope to a Navigation 2 graph (requires retained-navigation-view)
+    private val navPresenter: Presenter by retainInNavGraph(R.navigation.nav_graph) { Presenter() }
 }
 ```
 
@@ -121,6 +174,7 @@ class Presenter(
 
 class CounterFragment : Fragment() {
     private val presenter: Presenter by retain { entry ->
+        // Reuse the backing ViewModel SavedStateHandle and viewModelScope
         Presenter(
             savedStateHandle = entry.savedStateHandle,
             scope = entry.coroutineScope,
@@ -136,21 +190,17 @@ If a retained instance implements `AutoCloseable`, it closes automatically when 
 ```kotlin
 class ResourcePresenter : AutoCloseable {
     override fun close() {
-        // Called automatically when the backing ViewModel clears
+        // Called once automatically when the backing ViewModel clears
     }
 }
 ```
-
-### Views
-
-`retained-view` provides `View.retain`, `retainInView`, and `View.retainInActivity`. `retained-navigation-view` provides `View.retainInNavGraph` to scope instances to a Navigation graph. All View delegates default their key to `<typeName>:<viewId>` so multiple instances of the same `View` stay isolated by ID.
 
 ## Design Highlights
 
 - **Plain Kotlin classes**: retain any type while delegating storage and lifecycle to AndroidX `ViewModel`.
 - **Direct `ViewModel` context**: `RetainedEntry` provides `savedStateHandle` and `coroutineScope` (`viewModelScope`) directly in the factory lambda.
 - **Automatic cleanup**: `AutoCloseable` instances register with the backing `ViewModel` and close once when cleared.
-- **Scoped delegates**: consistent `retain` API across `ComponentActivity`, `Fragment`, `NavBackStackEntry`, `View`, and Compose.
+- **Scoped delegates**: consistent `retain` API across `ComponentActivity`, `Fragment`, `NavBackStackEntry`, `View`, Compose, Navigation 3, and `ViewModelStoreProvider`.
 
 ## License
 
