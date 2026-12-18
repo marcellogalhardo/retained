@@ -91,9 +91,33 @@ fun CounterScreen() {
 }
 ```
 
+#### Custom `ViewModelStoreOwner` & `SaveableStateHolder`
+
+Because `retain` delegates to `ViewModelStoreOwner` (and reads `LocalViewModelStoreOwner.current` in Compose), it works with AndroidX `ViewModelStoreProvider` and `ViewModelStoreOwner` scoping APIs both inside and outside Compose. In Compose, combine `rememberViewModelStoreOwner` with `rememberSaveableStateHolder`:
+
+```kotlin
+@Composable
+fun TabContainer(activeTab: String) {
+    val saveableStateHolder = rememberSaveableStateHolder()
+    saveableStateHolder.SaveableStateProvider(activeTab) {
+        // Create or reuse a ViewModelStoreOwner scoped to this tab key
+        val owner = rememberViewModelStoreOwner(key = activeTab)
+        CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+            // Scoped to the active tab owner and backed by its SavedStateHandle
+            val presenter = retain { entry ->
+                Presenter(savedStateHandle = entry.savedStateHandle)
+            }
+            TabContent(presenter)
+        }
+    }
+}
+```
+
+Outside Compose, any `ViewModelStoreOwner` (including owners created by `ViewModelStoreProvider`) works directly with `retain(findOwner = { owner })` from `retained-core`.
+
 #### Navigation 3
 
-`retained-compose` works out of the box with Navigation 3 (no extra module required). `rememberViewModelStoreNavEntryDecorator()` provides a per-entry `ViewModelStoreOwner` through `LocalViewModelStoreOwner`:
+Navigation 3 uses the same mechanism: `rememberViewModelStoreNavEntryDecorator()` provides a per-entry `ViewModelStoreOwner` via `LocalViewModelStoreOwner`, so `retained-compose` works out of the box with no extra module:
 
 ```kotlin
 @Composable
@@ -117,30 +141,6 @@ fun AppNavDisplay(backStack: List<Any>) {
     )
 }
 ```
-
-#### Custom `ViewModelStoreOwner` & `SaveableStateHolder`
-
-Because `retain` delegates to `ViewModelStoreOwner`, it works with AndroidX `ViewModelStoreProvider` and `ViewModelStoreOwner` scoping APIs both inside and outside Compose. In Compose, combine `rememberViewModelStoreOwner` with `rememberSaveableStateHolder`:
-
-```kotlin
-@Composable
-fun TabContainer(activeTab: String) {
-    val saveableStateHolder = rememberSaveableStateHolder()
-    saveableStateHolder.SaveableStateProvider(activeTab) {
-        // Create or reuse a ViewModelStoreOwner scoped to this tab key
-        val owner = rememberViewModelStoreOwner(key = activeTab)
-        CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
-            // Scoped to the active tab owner and backed by its SavedStateHandle
-            val presenter = retain { entry ->
-                Presenter(savedStateHandle = entry.savedStateHandle)
-            }
-            TabContent(presenter)
-        }
-    }
-}
-```
-
-Outside Compose, any `ViewModelStoreOwner` (including owners created by `ViewModelStoreProvider`) works directly with `retain(findOwner = { owner })` from `retained-core`.
 
 ### Views
 
