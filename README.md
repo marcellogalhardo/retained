@@ -10,8 +10,8 @@ A lightweight Kotlin Multiplatform library built on top of AndroidX `ViewModel` 
 - `retained-navigation`: `NavBackStackEntry.retain` and `retainInNavGraph`.
 - `retained-navigation-fragment`: `Fragment.retainInNavGraph` (includes `retained-navigation`).
 - `retained-compose`: `retain` and Android `retainInActivity` for Jetpack Compose.
-- `retained-view`: Experimental `View.retain`, `retainInView`, and `View.retainInActivity`.
-- `retained-navigation-view`: Experimental `View.retainInNavGraph`.
+- `retained-view`: `View.retain`, `retainInView`, and `View.retainInActivity`.
+- `retained-navigation-view`: `View.retainInNavGraph`.
 
 ## Installation
 
@@ -35,7 +35,7 @@ dependencies {
     // Compose support
     implementation("dev.marcellogalhardo:retained-compose:{Tag}")
 
-    // View support (experimental)
+    // View support
     implementation("dev.marcellogalhardo:retained-view:{Tag}")
     implementation("dev.marcellogalhardo:retained-navigation-view:{Tag}")
 }
@@ -91,6 +91,24 @@ fun CounterScreen() {
 }
 ```
 
+Because `retain` reads `LocalViewModelStoreOwner.current` by default, it also works with Compose `ViewModelStoreOwner` scoping APIs (such as `rememberViewModelStoreOwner`) and `SaveableStateHolder` (`rememberSaveableStateHolder`):
+
+```kotlin
+@Composable
+fun TabContainer(activeTab: String) {
+    val saveableStateHolder = rememberSaveableStateHolder()
+    saveableStateHolder.SaveableStateProvider(activeTab) {
+        val owner = rememberViewModelStoreOwner(key = activeTab)
+        CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+            val presenter = retain { entry ->
+                Presenter(savedStateHandle = entry.savedStateHandle)
+            }
+            TabContent(presenter)
+        }
+    }
+}
+```
+
 ### `RetainedEntry` (`SavedStateHandle` & `CoroutineScope`)
 
 The factory lambda receives a `RetainedEntry` backed by the host `ViewModel`, exposing `savedStateHandle`, `coroutineScope` (`viewModelScope`), `key`, and `retainedClass`:
@@ -123,9 +141,9 @@ class ResourcePresenter : AutoCloseable {
 }
 ```
 
-### Views (Experimental)
+### Views
 
-`retained-view` provides `View.retain`, `retainInView`, and `View.retainInActivity`. `retained-navigation-view` provides `View.retainInNavGraph` to scope instances to a Navigation graph.
+`retained-view` provides `View.retain`, `retainInView`, and `View.retainInActivity`. `retained-navigation-view` provides `View.retainInNavGraph` to scope instances to a Navigation graph. All View delegates default their key to `<typeName>:<viewId>` so multiple instances of the same `View` stay isolated by ID.
 
 ## Design Highlights
 
