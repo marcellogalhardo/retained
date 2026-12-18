@@ -1,10 +1,9 @@
-@file:Suppress("VisibleForTests")
-
 package dev.marcellogalhardo.retained.core.internal
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.testing.viewModelScenario
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.isActive
 import kotlin.test.Test
 
 internal class RetainedViewModelTest {
@@ -21,18 +20,22 @@ internal class RetainedViewModelTest {
                 )
             }
 
-        scenario.viewModel.let { vm ->
-            assertThat(vm.key).isEqualTo("test_key")
-            assertThat(vm.retainedClass).isEqualTo(String::class)
-            assertThat(vm.savedStateHandle).isEqualTo(handle)
-            assertThat(vm.retainedInstance).isEqualTo("retained_object")
-        }
+        val vm = scenario.viewModel
+        assertThat(vm.key).isEqualTo("test_key")
+        assertThat(vm.retainedClass).isEqualTo(String::class)
+        assertThat(vm.savedStateHandle).isEqualTo(handle)
+        assertThat(vm.retainedInstance).isEqualTo("retained_object")
+        assertThat(vm.coroutineScope.isActive).isTrue()
+
+        scenario.close()
+
+        assertThat(vm.coroutineScope.isActive).isFalse()
     }
 
     @Test
-    fun retainedViewModel_shouldCloseAutoCloseableWhenCleared() {
-        var closed = false
-        val closeable = AutoCloseable { closed = true }
+    fun retainedViewModel_shouldCloseAutoCloseableOnceWhenCleared() {
+        var closeCount = 0
+        val closeable = AutoCloseable { closeCount++ }
 
         val scenario =
             viewModelScenario {
@@ -44,10 +47,29 @@ internal class RetainedViewModelTest {
                 )
             }
 
-        assertThat(closed).isFalse()
+        assertThat(scenario.viewModel.retainedInstance).isSameInstanceAs(closeable)
+        assertThat(closeCount).isEqualTo(0)
 
-        scenario.viewModel.onCleared()
+        scenario.close()
 
-        assertThat(closed).isTrue()
+        assertThat(closeCount).isEqualTo(1)
+    }
+
+    @Test
+    fun retainedViewModel_shouldClearNonCloseableWithoutError() {
+        val scenario =
+            viewModelScenario {
+                RetainedViewModel(
+                    key = "plain_key",
+                    retainedClass = String::class,
+                    savedStateHandle = SavedStateHandle(),
+                    createRetainedObject = { "plain_value" },
+                )
+            }
+
+        val vm = scenario.viewModel
+        scenario.close()
+
+        assertThat(vm.retainedInstance).isEqualTo("plain_value")
     }
 }

@@ -1,5 +1,6 @@
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 android {
     namespace 'dev.marcellogalhardo.retained.integrationtests'
@@ -8,6 +9,10 @@ android {
     defaultConfig {
         minSdk 23
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        compose true
     }
 
     buildTypes {
@@ -44,9 +49,17 @@ dependencies {
     implementation libs.androidx.viewmodel.savedstate
 
     implementation libs.androidx.activity.core
+    implementation libs.androidx.compose.ui
     implementation libs.androidx.fragment.core
 
     // Unit Testing
+    testImplementation projects.compose
+    testImplementation projects.navigation
+    testImplementation projects.navigationFragment
+    testImplementation projects.navigationView
+    testImplementation projects.view
+    testImplementation libs.androidx.navigation.fragment
+    testImplementation libs.androidx.navigation.runtime
     testImplementation libs.junit.core
     testImplementation libs.robolectric.core
     testImplementation "org.ow2.asm:asm:9.11.1"

@@ -56,15 +56,47 @@ internal class FragmentRetainedObjectTest {
     }
 
     @Test
-    fun `should call 'onClearedListeners' when scope is destroyed`() {
+    fun `should call 'close' once when scope is destroyed`() {
         launchFragmentInContainer { CounterFragment() }.run {
             var vm: Retained<CounterViewModel>? = null
             onFragment { sut ->
                 vm = sut.retain { entry -> CounterViewModel(entry) }
             }
-            assertThat(vm?.value?.isCleared).isFalse()
+            assertThat(vm?.value?.closeCount).isEqualTo(0)
             moveToState(Lifecycle.State.DESTROYED)
-            assertThat(vm?.value?.isCleared).isTrue()
+            assertThat(vm?.value?.closeCount).isEqualTo(1)
+        }
+    }
+
+    @Test
+    fun `should support distinct custom keys for same type`() {
+        launchFragmentInContainer { CounterFragment() }.run {
+            onFragment { sut ->
+                val first by sut.retain(key = "first") { entry -> CounterViewModel(entry) }
+                val second by sut.retain(key = "second") { entry -> CounterViewModel(entry) }
+
+                first.count = 5
+                second.count = 9
+
+                assertThat(first).isNotSameInstanceAs(second)
+                assertThat(first.count).isEqualTo(5)
+                assertThat(second.count).isEqualTo(9)
+            }
+        }
+    }
+
+    @Test
+    fun `should retain object via retainInFragment`() {
+        launchFragmentInContainer { CounterFragment() }.run {
+            onFragment { sut ->
+                val vm by retainInFragment(findFragment = { sut }) { entry -> CounterViewModel(entry) }
+                vm.count = 7
+            }
+            recreate()
+            onFragment { sut ->
+                val vm by retainInFragment(findFragment = { sut }) { entry -> CounterViewModel(entry) }
+                assertThat(vm.count).isEqualTo(7)
+            }
         }
     }
 }
@@ -72,7 +104,7 @@ internal class FragmentRetainedObjectTest {
 internal class CounterViewModel(
     val entry: RetainedEntry,
 ) : AutoCloseable {
-    var isCleared: Boolean = false
+    var closeCount: Int = 0
 
     var count: Int
         get() = entry.savedStateHandle.get("count") ?: 0
@@ -81,7 +113,7 @@ internal class CounterViewModel(
         }
 
     override fun close() {
-        isCleared = true
+        closeCount++
     }
 }
 
