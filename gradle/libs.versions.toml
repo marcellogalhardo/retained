@@ -39,6 +39,6 @@ robolectric-core = { group = "org.robolectric", name = "robolectric", version = 
 
 [plugins]
 vanniktech-publish = { id = "com.vanniktech.maven.publish", version = "0.30.0" }
-dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.18.0" }
+dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.21.0" }
 binary-compatibility-validator = { id = "org.jetbrains.kotlinx.binary-compatibility-validator", version = "0.18.2" }
 dedebug = { id = "com.autonomousapps.dedebug", version = "0.1" }
