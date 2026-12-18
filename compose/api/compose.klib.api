@@ -1,0 +1,9 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <retained:compose>
+final inline fun <#A: reified kotlin/Any> dev.marcellogalhardo.retained.compose/retain(androidx.lifecycle/ViewModelStoreOwner?, kotlin/String?, noinline kotlin/Function1<dev.marcellogalhardo.retained.core/RetainedEntry, #A>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): #A // dev.marcellogalhardo.retained.compose/retain|retain(androidx.lifecycle.ViewModelStoreOwner?;kotlin.String?;kotlin.Function1<dev.marcellogalhardo.retained.core.RetainedEntry,0:0>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any>}[0]

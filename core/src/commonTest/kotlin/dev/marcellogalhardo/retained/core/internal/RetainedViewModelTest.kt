@@ -2,9 +2,12 @@ package dev.marcellogalhardo.retained.core.internal
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.testing.viewModelScenario
-import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.isActive
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 internal class RetainedViewModelTest {
     @Test
@@ -21,15 +24,15 @@ internal class RetainedViewModelTest {
             }
 
         val vm = scenario.viewModel
-        assertThat(vm.key).isEqualTo("test_key")
-        assertThat(vm.retainedClass).isEqualTo(String::class)
-        assertThat(vm.savedStateHandle).isEqualTo(handle)
-        assertThat(vm.retainedInstance).isEqualTo("retained_object")
-        assertThat(vm.coroutineScope.isActive).isTrue()
+        assertEquals("test_key", vm.key)
+        assertEquals(String::class, vm.retainedClass)
+        assertEquals(handle, vm.savedStateHandle)
+        assertEquals("retained_object", vm.retainedInstance)
+        assertTrue(vm.coroutineScope.isActive)
 
         scenario.close()
 
-        assertThat(vm.coroutineScope.isActive).isFalse()
+        assertFalse(vm.coroutineScope.isActive)
     }
 
     @Test
@@ -47,12 +50,12 @@ internal class RetainedViewModelTest {
                 )
             }
 
-        assertThat(scenario.viewModel.retainedInstance).isSameInstanceAs(closeable)
-        assertThat(closeCount).isEqualTo(0)
+        assertSame(closeable, scenario.viewModel.retainedInstance)
+        assertEquals(0, closeCount)
 
         scenario.close()
 
-        assertThat(closeCount).isEqualTo(1)
+        assertEquals(1, closeCount)
     }
 
     @Test
@@ -70,6 +73,6 @@ internal class RetainedViewModelTest {
         val vm = scenario.viewModel
         scenario.close()
 
-        assertThat(vm.retainedInstance).isEqualTo("plain_value")
+        assertEquals("plain_value", vm.retainedInstance)
     }
 }

@@ -13,6 +13,18 @@ A lightweight Kotlin Multiplatform library built on top of AndroidX `ViewModel` 
 - `retained-view`: `View.retain`, `retainInView`, and `View.retainInActivity`.
 - `retained-navigation-view`: `View.retainInNavGraph`.
 
+## Targets
+
+`retained-core` and `retained-compose` support Kotlin Multiplatform / Compose Multiplatform:
+
+- Android (`minSdk = 23`)
+- JVM (JDK 17)
+- iOS (`iosArm64`, `iosSimulatorArm64`)
+- macOS (`macosArm64`)
+- Web (`js`, `wasmJs`)
+
+`retained-activity`, `retained-fragment`, `retained-navigation`, `retained-navigation-fragment`, `retained-view`, and `retained-navigation-view` target Android (`minSdk = 23`).
+
 ## Installation
 
 ```kotlin

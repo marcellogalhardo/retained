@@ -31,6 +31,6 @@ internal fun <T : Any> ViewModelStoreOwner.getOrCreateRetained(
     retainedClass: KClass<T>,
     instantiate: (RetainedEntry) -> T,
 ): T {
-    val provider = ViewModelProvider(this, RetainedViewModelFactory(retainedClass, instantiate))
+    val provider = ViewModelProvider.create(this, RetainedViewModelFactory(retainedClass, instantiate))
     return provider[key, RetainedViewModel::class].retainedInstance as T
 }

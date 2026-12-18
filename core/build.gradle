@@ -25,6 +25,27 @@ kotlin {
         }
     }
 
+    jvm {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+            allWarningsAsErrors = true
+        }
+    }
+
+    iosArm64()
+    iosSimulatorArm64()
+    macosArm64()
+
+    js(IR) {
+        nodejs()
+    }
+
+    wasmJs {
+        nodejs()
+    }
+
+    applyDefaultHierarchyTemplate()
+
     sourceSets {
         commonMain {
             dependencies {
@@ -35,11 +56,16 @@ kotlin {
                 implementation libs.androidx.savedstate
             }
         }
+        def nonJsMain = create("nonJsMain") {
+            dependsOn(commonMain)
+        }
+        androidMain.dependsOn(nonJsMain)
+        jvmMain.dependsOn(nonJsMain)
+        appleMain.dependsOn(nonJsMain)
+        wasmJsMain.dependsOn(nonJsMain)
         commonTest {
             dependencies {
                 implementation kotlin('test')
-                implementation libs.junit.core
-                implementation libs.google.truth
                 implementation libs.androidx.viewmodel.testing
             }
         }

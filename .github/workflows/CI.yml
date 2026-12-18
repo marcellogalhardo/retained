@@ -73,7 +73,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
       - name: Unit Tests
-        run: ./gradlew testDebugUnitTest :core:testAndroidHostTest --stacktrace
+        run: ./gradlew testDebugUnitTest :core:testAndroidHostTest :core:jvmTest --stacktrace
 
   buildApk:
     name: Build Sample APK

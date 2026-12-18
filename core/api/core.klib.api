@@ -1,0 +1,45 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <retained:core>
+open annotation class dev.marcellogalhardo.retained.core/ExperimentalRetainedApi : kotlin/Annotation { // dev.marcellogalhardo.retained.core/ExperimentalRetainedApi|null[0]
+    constructor <init>() // dev.marcellogalhardo.retained.core/ExperimentalRetainedApi.<init>|<init>(){}[0]
+}
+
+open annotation class dev.marcellogalhardo.retained.core/InternalRetainedApi : kotlin/Annotation { // dev.marcellogalhardo.retained.core/InternalRetainedApi|null[0]
+    constructor <init>() // dev.marcellogalhardo.retained.core/InternalRetainedApi.<init>|<init>(){}[0]
+}
+
+abstract interface <#A: out kotlin/Any> dev.marcellogalhardo.retained.core/Retained : kotlin.properties/ReadOnlyProperty<kotlin/Any?, #A> { // dev.marcellogalhardo.retained.core/Retained|null[0]
+    abstract val value // dev.marcellogalhardo.retained.core/Retained.value|{}value[0]
+        abstract fun <get-value>(): #A // dev.marcellogalhardo.retained.core/Retained.value.<get-value>|<get-value>(){}[0]
+}
+
+abstract interface dev.marcellogalhardo.retained.core/RetainedEntry { // dev.marcellogalhardo.retained.core/RetainedEntry|null[0]
+    abstract val coroutineScope // dev.marcellogalhardo.retained.core/RetainedEntry.coroutineScope|{}coroutineScope[0]
+        abstract fun <get-coroutineScope>(): kotlinx.coroutines/CoroutineScope // dev.marcellogalhardo.retained.core/RetainedEntry.coroutineScope.<get-coroutineScope>|<get-coroutineScope>(){}[0]
+    abstract val key // dev.marcellogalhardo.retained.core/RetainedEntry.key|{}key[0]
+        abstract fun <get-key>(): kotlin/String // dev.marcellogalhardo.retained.core/RetainedEntry.key.<get-key>|<get-key>(){}[0]
+    abstract val retainedClass // dev.marcellogalhardo.retained.core/RetainedEntry.retainedClass|{}retainedClass[0]
+        abstract fun <get-retainedClass>(): kotlin.reflect/KClass<out kotlin/Any> // dev.marcellogalhardo.retained.core/RetainedEntry.retainedClass.<get-retainedClass>|<get-retainedClass>(){}[0]
+    abstract val savedStateHandle // dev.marcellogalhardo.retained.core/RetainedEntry.savedStateHandle|{}savedStateHandle[0]
+        abstract fun <get-savedStateHandle>(): androidx.lifecycle/SavedStateHandle // dev.marcellogalhardo.retained.core/RetainedEntry.savedStateHandle.<get-savedStateHandle>|<get-savedStateHandle>(){}[0]
+}
+
+final class <#A: out kotlin/Any> dev.marcellogalhardo.retained.core.internal/LazyRetained : dev.marcellogalhardo.retained.core/Retained<#A> { // dev.marcellogalhardo.retained.core.internal/LazyRetained|null[0]
+    constructor <init>(kotlin/String, kotlin.reflect/KClass<#A>, kotlin/Function0<androidx.lifecycle/ViewModelStoreOwner>, kotlin/Function1<dev.marcellogalhardo.retained.core/RetainedEntry, #A>) // dev.marcellogalhardo.retained.core.internal/LazyRetained.<init>|<init>(kotlin.String;kotlin.reflect.KClass<1:0>;kotlin.Function0<androidx.lifecycle.ViewModelStoreOwner>;kotlin.Function1<dev.marcellogalhardo.retained.core.RetainedEntry,1:0>){}[0]
+
+    final val value // dev.marcellogalhardo.retained.core.internal/LazyRetained.value|{}value[0]
+        final fun <get-value>(): #A // dev.marcellogalhardo.retained.core.internal/LazyRetained.value.<get-value>|<get-value>(){}[0]
+
+    final fun getValue(kotlin/Any?, kotlin.reflect/KProperty<*>): #A // dev.marcellogalhardo.retained.core.internal/LazyRetained.getValue|getValue(kotlin.Any?;kotlin.reflect.KProperty<*>){}[0]
+}
+
+final val dev.marcellogalhardo.retained.core.internal/canonicalName // dev.marcellogalhardo.retained.core.internal/canonicalName|@kotlin.reflect.KClass<*>{}canonicalName[0]
+    final fun (kotlin.reflect/KClass<*>).<get-canonicalName>(): kotlin/String? // dev.marcellogalhardo.retained.core.internal/canonicalName.<get-canonicalName>|<get-canonicalName>@kotlin.reflect.KClass<*>(){}[0]
+
+final inline fun <#A: reified kotlin/Any> dev.marcellogalhardo.retained.core/retain(noinline kotlin/Function0<androidx.lifecycle/ViewModelStoreOwner>, kotlin/String = ..., noinline kotlin/Function1<dev.marcellogalhardo.retained.core/RetainedEntry, #A>): dev.marcellogalhardo.retained.core/Retained<#A> // dev.marcellogalhardo.retained.core/retain|retain(kotlin.Function0<androidx.lifecycle.ViewModelStoreOwner>;kotlin.String;kotlin.Function1<dev.marcellogalhardo.retained.core.RetainedEntry,0:0>){0§<kotlin.Any>}[0]

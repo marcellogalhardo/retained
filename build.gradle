@@ -25,6 +25,9 @@ dependencyAnalysis {
 
 apiValidation {
     ignoredProjects += ["sample", "integration-tests"]
+    klib {
+        enabled = true
+    }
 }
 
 allprojects {
@@ -61,10 +64,8 @@ subprojects {
 
 apply from: "$rootDir/scripts/publish-root.gradle"
 
-task check {
-    dependsOn "installKotlinterPrePushHook"
-}
+apply plugin: 'base'
 
-task clean(type: Delete) {
-    delete rootProject.layout.buildDirectory
+tasks.named("check") {
+    dependsOn "installKotlinterPrePushHook"
 }

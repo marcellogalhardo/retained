@@ -3,6 +3,7 @@ package dev.marcellogalhardo.retained.core
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import dev.marcellogalhardo.retained.core.internal.LazyRetained
+import dev.marcellogalhardo.retained.core.internal.canonicalName
 import kotlin.properties.ReadOnlyProperty
 
 /**
@@ -40,7 +41,7 @@ public interface Retained<out T : Any> : ReadOnlyProperty<Any?, T> {
 @InternalRetainedApi
 public inline fun <reified T : Any> retain(
     noinline findOwner: () -> ViewModelStoreOwner,
-    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
+    key: String = T::class.canonicalName ?: "RetainedInstance",
     noinline instantiate: (RetainedEntry) -> T,
 ): Retained<T> =
     LazyRetained(

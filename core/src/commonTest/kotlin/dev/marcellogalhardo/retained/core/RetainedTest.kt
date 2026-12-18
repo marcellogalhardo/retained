@@ -16,8 +16,11 @@ import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
-import com.google.common.truth.Truth.assertThat
+import dev.marcellogalhardo.retained.core.internal.canonicalName
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 
 internal class RetainedTest {
     @Test
@@ -38,17 +41,17 @@ internal class RetainedTest {
                 },
             )
 
-        assertThat(findOwnerCount).isEqualTo(0)
-        assertThat(instantiateCount).isEqualTo(0)
+        assertEquals(0, findOwnerCount)
+        assertEquals(0, instantiateCount)
 
         val first = retained.value
         val second = retained.value
 
-        assertThat(findOwnerCount).isEqualTo(1)
-        assertThat(instantiateCount).isEqualTo(1)
-        assertThat(first).isSameInstanceAs(second)
-        assertThat(first.entry.key).isEqualTo(TestPayload::class.qualifiedName)
-        assertThat(first.entry.retainedClass).isEqualTo(TestPayload::class)
+        assertEquals(1, findOwnerCount)
+        assertEquals(1, instantiateCount)
+        assertSame(first, second)
+        assertEquals(TestPayload::class.canonicalName, first.entry.key)
+        assertEquals(TestPayload::class, first.entry.retainedClass)
     }
 
     @Test
@@ -65,8 +68,8 @@ internal class RetainedTest {
             TestPayload(entry)
         }
 
-        assertThat(first).isSameInstanceAs(second)
-        assertThat(instantiateCount).isEqualTo(1)
+        assertSame(first, second)
+        assertEquals(1, instantiateCount)
     }
 
     @Test
@@ -76,9 +79,9 @@ internal class RetainedTest {
         val first by retain(key = "a", findOwner = { owner }) { entry -> TestPayload(entry) }
         val second by retain(key = "b", findOwner = { owner }) { entry -> TestPayload(entry) }
 
-        assertThat(first).isNotSameInstanceAs(second)
-        assertThat(first.entry.key).isEqualTo("a")
-        assertThat(second.entry.key).isEqualTo("b")
+        assertNotSame(first, second)
+        assertEquals("a", first.entry.key)
+        assertEquals("b", second.entry.key)
     }
 }
 

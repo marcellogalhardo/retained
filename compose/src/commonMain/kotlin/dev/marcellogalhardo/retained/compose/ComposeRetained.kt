@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import dev.marcellogalhardo.retained.core.InternalRetainedApi
 import dev.marcellogalhardo.retained.core.RetainedEntry
+import dev.marcellogalhardo.retained.core.internal.canonicalName
 import dev.marcellogalhardo.retained.core.retain
 
 /**
@@ -33,7 +34,7 @@ public inline fun <reified T : Any> retain(
         checkNotNull(LocalViewModelStoreOwner.current) {
             "No ViewModelStoreOwner was provided via LocalViewModelStoreOwner"
         },
-    key: String = T::class.qualifiedName ?: T::class.simpleName ?: "RetainedInstance",
+    key: String = T::class.canonicalName ?: "RetainedInstance",
     noinline instantiate: @DisallowComposableCalls (RetainedEntry) -> T,
 ): T =
     // Key on both owner and key so switching owners does not return a stale instance.
