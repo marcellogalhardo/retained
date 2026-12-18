@@ -21,6 +21,7 @@ import dev.marcellogalhardo.retained.navigation.retainInNavGraph
  *
  * @param navGraphId ID of a navigation graph on the back stack.
  * @param key Unique key identifying the retained instance within the navigation graph scope.
+ *   Defaults to `<qualifiedName>:<viewId>`.
  * @param instantiate Factory that creates the retained instance on first access.
  * @see retainInNavGraph
  */

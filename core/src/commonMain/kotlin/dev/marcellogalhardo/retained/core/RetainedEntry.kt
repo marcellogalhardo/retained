@@ -19,8 +19,8 @@ public interface RetainedEntry {
     public val retainedClass: KClass<out Any>
 
     /**
-     * [CoroutineScope] bound to the backing [androidx.lifecycle.ViewModel] lifecycle.
-     * Cancelled when the retained entry is cleared.
+     * [CoroutineScope] backed by [androidx.lifecycle.viewModelScope] (`SupervisorJob` +
+     * `Dispatchers.Main.immediate`). Cancelled when the retained entry is cleared.
      *
      * @see [androidx.lifecycle.viewModelScope]
      */

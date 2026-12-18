@@ -30,6 +30,7 @@ import dev.marcellogalhardo.retained.core.retain
  *
  * @param findView Supplies the [View] used to look up the [ViewModelStoreOwner].
  * @param key Unique key identifying the retained instance within the owner scope.
+ *   Defaults to `<qualifiedName>:<viewId>`.
  * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
@@ -60,6 +61,7 @@ public inline fun <reified T : Any> retainInView(
  * Earlier access throws [IllegalStateException].
  *
  * @param key Unique key identifying the retained instance within the owner scope.
+ *   Defaults to `<qualifiedName>:<viewId>`.
  * @param instantiate Factory that creates the retained instance on first access.
  * @see retainInView
  */
@@ -87,6 +89,7 @@ public inline fun <reified T : Any> View.retain(
  * Throws [IllegalStateException] if the [Context] is not backed by a [ComponentActivity].
  *
  * @param key Unique key identifying the retained instance within the activity scope.
+ *   Defaults to `<qualifiedName>:<viewId>`.
  * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
