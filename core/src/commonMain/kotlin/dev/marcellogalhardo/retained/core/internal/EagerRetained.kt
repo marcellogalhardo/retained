@@ -1,10 +1,6 @@
-@file:OptIn(InternalRetainedApi::class)
-
 package dev.marcellogalhardo.retained.core.internal
 
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
-import dev.marcellogalhardo.retained.core.InternalRetainedApi
 import dev.marcellogalhardo.retained.core.Retained
 import dev.marcellogalhardo.retained.core.RetainedEntry
 import kotlin.reflect.KClass
@@ -17,12 +13,7 @@ internal class EagerRetained<out T : Any>(
     owner: ViewModelStoreOwner,
     instantiate: (RetainedEntry) -> T,
 ) : Retained<T> {
-    private val factory = RetainedViewModelFactory(retainedClass, instantiate)
-
-    private val provider = ViewModelProvider(owner, factory)
-
-    @Suppress("UNCHECKED_CAST")
-    override val value: T = provider[key, RetainedViewModel::class].retainedInstance as T
+    override val value: T = owner.getOrCreateRetained(key, retainedClass, instantiate)
 
     override fun getValue(
         thisRef: Any?,

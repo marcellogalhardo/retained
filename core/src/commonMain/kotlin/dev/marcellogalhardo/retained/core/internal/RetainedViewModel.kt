@@ -18,15 +18,9 @@ internal class RetainedViewModel(
     val retainedInstance = createRetainedObject(this)
 
     init {
+        // ViewModel.clear() closes all registered closeables automatically once.
         if (retainedInstance is AutoCloseable) {
             addCloseable(retainedInstance)
-        }
-    }
-
-    public override fun onCleared() {
-        super.onCleared()
-        if (retainedInstance is AutoCloseable) {
-            retainedInstance.close()
         }
     }
 }

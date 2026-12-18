@@ -1,6 +1,5 @@
 package dev.marcellogalhardo.retained.core.internal
 
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
 import dev.marcellogalhardo.retained.core.Retained
 import dev.marcellogalhardo.retained.core.RetainedEntry
@@ -14,12 +13,9 @@ internal class LazyRetained<out T : Any>(
     private val findOwner: () -> ViewModelStoreOwner,
     private val instantiate: (RetainedEntry) -> T,
 ) : Retained<T> {
-    @Suppress("UNCHECKED_CAST")
+    // UI delegates run on the main thread, so lock-free lazy init is safe.
     override val value: T by lazy(LazyThreadSafetyMode.NONE) {
-        val owner = findOwner()
-        val factory = RetainedViewModelFactory(retainedClass, instantiate)
-        val provider = ViewModelProvider(owner, factory)
-        provider[key, RetainedViewModel::class].retainedInstance as T
+        findOwner().getOrCreateRetained(key, retainedClass, instantiate)
     }
 
     override fun getValue(

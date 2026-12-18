@@ -11,16 +11,19 @@ import dev.marcellogalhardo.retained.core.ExperimentalRetainedApi
 import dev.marcellogalhardo.retained.core.RetainedEntry
 
 /**
- * Returns an existing retained instance of [T] scoped to this [ComponentActivity]:
+ * Returns an existing retained instance of [T] or creates one scoped to the host
+ * [ComponentActivity].
  *
  * ```
  * @Composable
  * fun MyComposable() {
- *     val vm = retainInActivity { ViewModel() }
+ *     val presenter = retainInActivity { Presenter() }
  * }
- * class ViewModel(val name: String = "")
+ * class Presenter(val name: String = "")
  * ```
  *
+ * @param key Unique key identifying the retained instance within the activity scope.
+ * @param instantiate Factory that creates the retained instance on first access.
  * @see retain
  */
 @ExperimentalRetainedApi
@@ -32,11 +35,12 @@ public inline fun <reified T : Any> retainInActivity(
     val context = LocalContext.current
     return retain(
         key = key,
-        owner = remember { context.findActivity() },
+        owner = remember(context) { context.findActivity() },
         instantiate = instantiate,
     )
 }
 
+// Unwrap ContextWrapper layers (such as ContextThemeWrapper) to reach the host Activity.
 @PublishedApi
 internal tailrec fun Context.findActivity(): ComponentActivity =
     when (this) {

@@ -2,6 +2,7 @@ package dev.marcellogalhardo.retained.core.internal
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import dev.marcellogalhardo.retained.core.RetainedEntry
@@ -22,4 +23,14 @@ internal class RetainedViewModelFactory(
             savedStateHandle = extras.createSavedStateHandle(),
             createRetainedObject = instantiate,
         ) as T
+}
+
+@Suppress("UNCHECKED_CAST")
+internal fun <T : Any> ViewModelStoreOwner.getOrCreateRetained(
+    key: String,
+    retainedClass: KClass<T>,
+    instantiate: (RetainedEntry) -> T,
+): T {
+    val provider = ViewModelProvider(this, RetainedViewModelFactory(retainedClass, instantiate))
+    return provider[key, RetainedViewModel::class].retainedInstance as T
 }
