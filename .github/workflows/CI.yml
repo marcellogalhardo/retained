@@ -1,80 +1,92 @@
 name: CI
 
 on:
+  push:
+    branches: [ main ]
   pull_request:
+    branches: [ main ]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-
   ktlint:
     name: KTLint
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-      - name: Set up JDK 11
-        uses: actions/setup-java@v2
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
         with:
-          distribution: adopt
-          java-version: 11
+          distribution: zulu
+          java-version: 17
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
       - name: Run KTLint
-        run: bash ./gradlew lintKotlin
+        run: ./gradlew lintKotlin
 
   buildHealth:
     name: Build Health
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-      - name: Set up JDK 11
-        uses: actions/setup-java@v2
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
         with:
-          distribution: adopt
-          java-version: 11
-      - name: Run BuildHealth
-        run: bash ./gradlew buildHealth
+          distribution: zulu
+          java-version: 17
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Run Build Health
+        run: ./gradlew buildHealth
 
   binaryCompatibilityValidator:
     name: Binary Compatibility Validator
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-      - name: Set up JDK 11
-        uses: actions/setup-java@v2
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
         with:
-          distribution: adopt
-          java-version: 11
-      - name: Run BuildHealth
-        run: bash ./gradlew apiCheck
+          distribution: zulu
+          java-version: 17
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Run API Check
+        run: ./gradlew apiCheck
 
   test:
     name: Run Unit Tests
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-      - name: Set up JDK 11
-        uses: actions/setup-java@v2
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
         with:
-          distribution: adopt
-          java-version: 11
+          distribution: zulu
+          java-version: 17
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
       - name: Unit Tests
-        run: bash ./gradlew testDebug --stacktrace
+        run: ./gradlew testDebug --stacktrace
 
   buildApk:
     name: Build Sample APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-      - name: Set up JDK 11
-        uses: actions/setup-java@v2
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
         with:
-          distribution: adopt
-          java-version: 11
-      - name: Build debug APK
-        run: bash ./gradlew sample:assembleDebug --stacktrace
+          distribution: zulu
+          java-version: 17
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Build Debug APK
+        run: ./gradlew sample:assembleDebug --stacktrace
