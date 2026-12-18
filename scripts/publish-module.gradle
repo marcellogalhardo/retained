@@ -27,9 +27,12 @@ mavenPublishing {
         }
     }
 
-    publishToMavenCentral("CENTRAL_PORTAL")
+    publishToMavenCentral(false)
 
-    if (rootProject.ext["signing.keyId"]?.trim()) {
+    if (findProperty("signingInMemoryKeyId") != null ||
+        System.getenv("ORG_GRADLE_PROJECT_signingInMemoryKeyId") != null ||
+        rootProject.ext["signing.keyId"]?.trim()
+    ) {
         signAllPublications()
     }
 }
