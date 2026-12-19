@@ -59,5 +59,13 @@ kotlin {
                 implementation libs.androidx.compose.ui
             }
         }
+        jvmTest {
+            dependencies {
+                implementation kotlin('test')
+                implementation libs.androidx.lifecycle.runtime
+                implementation libs.androidx.viewmodel.savedstate
+                implementation libs.androidx.savedstate
+            }
+        }
     }
 }
