@@ -24,6 +24,8 @@ abstract interface dev.marcellogalhardo.retained.core/RetainedEntry { // dev.mar
         abstract fun <get-closeables>(): kotlin.collections/MutableList<kotlin/AutoCloseable> // dev.marcellogalhardo.retained.core/RetainedEntry.closeables.<get-closeables>|<get-closeables>(){}[0]
     abstract val coroutineScope // dev.marcellogalhardo.retained.core/RetainedEntry.coroutineScope|{}coroutineScope[0]
         abstract fun <get-coroutineScope>(): kotlinx.coroutines/CoroutineScope // dev.marcellogalhardo.retained.core/RetainedEntry.coroutineScope.<get-coroutineScope>|<get-coroutineScope>(){}[0]
+    abstract val creationExtras // dev.marcellogalhardo.retained.core/RetainedEntry.creationExtras|{}creationExtras[0]
+        abstract fun <get-creationExtras>(): androidx.lifecycle.viewmodel/CreationExtras // dev.marcellogalhardo.retained.core/RetainedEntry.creationExtras.<get-creationExtras>|<get-creationExtras>(){}[0]
     abstract val key // dev.marcellogalhardo.retained.core/RetainedEntry.key|{}key[0]
         abstract fun <get-key>(): kotlin/String // dev.marcellogalhardo.retained.core/RetainedEntry.key.<get-key>|<get-key>(){}[0]
     abstract val retainedClass // dev.marcellogalhardo.retained.core/RetainedEntry.retainedClass|{}retainedClass[0]

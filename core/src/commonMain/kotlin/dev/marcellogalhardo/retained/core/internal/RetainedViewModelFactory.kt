@@ -21,6 +21,7 @@ internal class RetainedViewModelFactory(
             key = requireNotNull(extras[ViewModelProvider.VIEW_MODEL_KEY]),
             retainedClass = retainedClass,
             savedStateHandle = extras.createSavedStateHandle(),
+            creationExtras = extras,
             createRetainedObject = instantiate,
         ) as T
 }

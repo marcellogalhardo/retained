@@ -1,6 +1,8 @@
 package dev.marcellogalhardo.retained.core.internal
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.testing.viewModelScenario
 import kotlinx.coroutines.isActive
 import kotlin.test.Test
@@ -13,12 +15,15 @@ internal class RetainedViewModelTest {
     @Test
     fun retainedViewModel_shouldExposeCorrectEntryProperties() {
         val handle = SavedStateHandle(mapOf("key" to "value"))
+        val extraKey = object : CreationExtras.Key<String> {}
+        val extras = MutableCreationExtras().apply { set(extraKey, "extra_value") }
         val scenario =
             viewModelScenario {
                 RetainedViewModel(
                     key = "test_key",
                     retainedClass = String::class,
                     savedStateHandle = handle,
+                    creationExtras = extras,
                     createRetainedObject = { "retained_object" },
                 )
             }
@@ -27,6 +32,7 @@ internal class RetainedViewModelTest {
         assertEquals("test_key", vm.key)
         assertEquals(String::class, vm.retainedClass)
         assertEquals(handle, vm.savedStateHandle)
+        assertEquals("extra_value", vm.creationExtras[extraKey])
         assertEquals("retained_object", vm.retainedInstance)
         assertTrue(vm.coroutineScope.isActive)
 

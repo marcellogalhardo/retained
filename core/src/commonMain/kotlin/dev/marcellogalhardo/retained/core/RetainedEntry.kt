@@ -1,6 +1,7 @@
 package dev.marcellogalhardo.retained.core
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import kotlinx.coroutines.CoroutineScope
 import kotlin.reflect.KClass
 
@@ -30,6 +31,12 @@ public interface RetainedEntry {
      * [SavedStateHandle] for saving and restoring state across process death.
      */
     public val savedStateHandle: SavedStateHandle
+
+    /**
+     * [CreationExtras] passed to [androidx.lifecycle.ViewModelProvider.Factory.create] when
+     * creating this retained entry.
+     */
+    public val creationExtras: CreationExtras
 
     /**
      * [AutoCloseable] instances closed automatically when the backing

@@ -180,7 +180,7 @@ class CounterView(
 
 ### `RetainedEntry` (`SavedStateHandle` & `CoroutineScope`)
 
-The factory lambda receives a `RetainedEntry` backed by the host `ViewModel`, exposing `savedStateHandle`, `coroutineScope` (`viewModelScope`), `key`, and `retainedClass`:
+The factory lambda receives a `RetainedEntry` backed by the host `ViewModel`, exposing `savedStateHandle`, `coroutineScope` (`viewModelScope`), `creationExtras`, `closeables`, `key`, and `retainedClass`:
 
 ```kotlin
 class Presenter(
