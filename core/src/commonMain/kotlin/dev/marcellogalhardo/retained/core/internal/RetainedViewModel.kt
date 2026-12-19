@@ -15,6 +15,8 @@ internal class RetainedViewModel(
     RetainedEntry {
     override val coroutineScope get() = viewModelScope
 
+    override val closeables: MutableList<AutoCloseable> = mutableListOf()
+
     val retainedInstance = createRetainedObject(this)
 
     init {
@@ -22,5 +24,6 @@ internal class RetainedViewModel(
         if (retainedInstance is AutoCloseable) {
             addCloseable(retainedInstance)
         }
+        closeables.forEach(::addCloseable)
     }
 }

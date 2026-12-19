@@ -30,4 +30,13 @@ public interface RetainedEntry {
      * [SavedStateHandle] for saving and restoring state across process death.
      */
     public val savedStateHandle: SavedStateHandle
+
+    /**
+     * [AutoCloseable] instances closed automatically when the backing
+     * [androidx.lifecycle.ViewModel] clears.
+     *
+     * Register entries inside the `instantiate` factory lambda. This list is read once during
+     * creation; items added after creation are not registered with the backing `ViewModel`.
+     */
+    public val closeables: MutableList<AutoCloseable>
 }

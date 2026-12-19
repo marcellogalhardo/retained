@@ -211,6 +211,17 @@ class ResourcePresenter : AutoCloseable {
 }
 ```
 
+You can also register extra `AutoCloseable` resources inside the factory via `entry.closeables`:
+
+```kotlin
+val presenter by retain { entry ->
+    val resource = openResource()
+    // Closed automatically when the backing ViewModel clears
+    entry.closeables += resource
+    Presenter(resource)
+}
+```
+
 ## Design Highlights
 
 - **Plain Kotlin classes**: retain any type while delegating storage and lifecycle to AndroidX `ViewModel`.

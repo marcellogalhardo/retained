@@ -75,4 +75,33 @@ internal class RetainedViewModelTest {
 
         assertEquals("plain_value", vm.retainedInstance)
     }
+
+    @Test
+    fun retainedViewModel_shouldCloseRegisteredEntryCloseablesOnceWhenCleared() {
+        var firstCloseCount = 0
+        var secondCloseCount = 0
+
+        val scenario =
+            viewModelScenario {
+                RetainedViewModel(
+                    key = "entry_closeables_key",
+                    retainedClass = String::class,
+                    savedStateHandle = SavedStateHandle(),
+                    createRetainedObject = { entry ->
+                        entry.closeables += AutoCloseable { firstCloseCount++ }
+                        entry.closeables += AutoCloseable { secondCloseCount++ }
+                        "plain_value"
+                    },
+                )
+            }
+
+        assertEquals("plain_value", scenario.viewModel.retainedInstance)
+        assertEquals(0, firstCloseCount)
+        assertEquals(0, secondCloseCount)
+
+        scenario.close()
+
+        assertEquals(1, firstCloseCount)
+        assertEquals(1, secondCloseCount)
+    }
 }

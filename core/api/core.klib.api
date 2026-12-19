@@ -20,6 +20,8 @@ abstract interface <#A: out kotlin/Any> dev.marcellogalhardo.retained.core/Retai
 }
 
 abstract interface dev.marcellogalhardo.retained.core/RetainedEntry { // dev.marcellogalhardo.retained.core/RetainedEntry|null[0]
+    abstract val closeables // dev.marcellogalhardo.retained.core/RetainedEntry.closeables|{}closeables[0]
+        abstract fun <get-closeables>(): kotlin.collections/MutableList<kotlin/AutoCloseable> // dev.marcellogalhardo.retained.core/RetainedEntry.closeables.<get-closeables>|<get-closeables>(){}[0]
     abstract val coroutineScope // dev.marcellogalhardo.retained.core/RetainedEntry.coroutineScope|{}coroutineScope[0]
         abstract fun <get-coroutineScope>(): kotlinx.coroutines/CoroutineScope // dev.marcellogalhardo.retained.core/RetainedEntry.coroutineScope.<get-coroutineScope>|<get-coroutineScope>(){}[0]
     abstract val key // dev.marcellogalhardo.retained.core/RetainedEntry.key|{}key[0]
