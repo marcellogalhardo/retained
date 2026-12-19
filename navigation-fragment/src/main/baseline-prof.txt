@@ -1,0 +1,2 @@
+# Baseline profile for retained-navigation-fragment (packaged into Android AAR for ART AOT pre-compilation)
+HSPLdev/marcellogalhardo/retained/navigation/fragment/**;->**(**)**
