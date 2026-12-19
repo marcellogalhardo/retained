@@ -35,6 +35,8 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
     macosArm64()
+    linuxX64()
+    linuxArm64()
 
     js(IR) {
         nodejs()
@@ -62,6 +64,7 @@ kotlin {
         androidMain.dependsOn(nonJsMain)
         jvmMain.dependsOn(nonJsMain)
         appleMain.dependsOn(nonJsMain)
+        linuxMain.dependsOn(nonJsMain)
         wasmJsMain.dependsOn(nonJsMain)
         commonTest {
             dependencies {

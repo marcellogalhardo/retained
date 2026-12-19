@@ -21,6 +21,7 @@ A lightweight Kotlin Multiplatform library built on top of AndroidX `ViewModel` 
 - JVM (JDK 17)
 - iOS (`iosArm64`, `iosSimulatorArm64`)
 - macOS (`macosArm64`)
+- Linux (`linuxX64`, `linuxArm64`, `retained-core` only)
 - Web (`js`, `wasmJs`)
 
 `retained-activity`, `retained-fragment`, `retained-navigation`, `retained-navigation-fragment`, `retained-view`, and `retained-navigation-view` target Android (`minSdk = 23`).
