@@ -54,7 +54,7 @@ dependencies {
 }
 ```
 
-(Replace `{Tag}` with the [latest release version](https://github.com/marcellogalhardo/retained/releases))
+Published on [Maven Central](https://central.sonatype.com/namespace/dev.marcellogalhardo.retained). Replace `{Tag}` with the [latest release version](https://github.com/marcellogalhardo/retained/releases).
 
 ## Quick Start
 
