@@ -64,7 +64,7 @@ dependencies {
     testImplementation libs.junit.core
     testImplementation libs.robolectric.core
     testImplementation "org.ow2.asm:asm:9.11.1"
-    testImplementation "org.ow2.asm:asm-commons:9.7"
+    testImplementation "org.ow2.asm:asm-commons:9.11.1"
     testImplementation libs.androidx.test.core
     testImplementation libs.androidx.test.runner
     testImplementation libs.androidx.test.rules
